@@ -117,6 +117,8 @@ export default function HomePage() {
           userName={store.state.userName}
           authUser={store.authUser}
           syncStatus={store.syncStatus}
+          syncError={store.syncError}
+          onSyncNow={store.syncNow}
           supabaseConfigured={store.supabaseConfigured}
           aiKeys={store.aiKeys}
           onSaveAiKeys={store.saveAiKeys}

@@ -66,9 +66,23 @@ export function useFinanceStore() {
   const [aiKeys, setAiKeys] = useState<AIUserKeys>({});
   const [authUser, setAuthUser] = useState<User | null>(null);
   const [syncStatus, setSyncStatus] = useState<SyncStatus>('local');
+  const [syncError, setSyncError] = useState<string | null>(null);
 
   const supabaseConfigured = isSupabaseConfigured();
   const skipNextCloudSyncRef = useRef(false);
+  const pendingCloudWriteRef = useRef(false);
+
+  const formatSyncError = useCallback((err: { code?: string; message?: string } | null): string => {
+    if (!err) return 'Erro desconhecido ao sincronizar.';
+    if (
+      err.code === '42P01' ||
+      err.code === 'PGRST205' ||
+      err.message?.includes('user_finance_state')
+    ) {
+      return 'Tabela user_finance_state não existe no Supabase. Rode o arquivo supabase/schema.sql no SQL Editor do Supabase.';
+    }
+    return err.message || 'Erro ao sincronizar com o Supabase.';
+  }, []);
 
   // Hidratação inicial do localStorage
   useEffect(() => {
@@ -126,6 +140,7 @@ export function useFinanceStore() {
 
     const loadCloudState = async (user: User) => {
       setSyncStatus('syncing');
+      setSyncError(null);
       try {
         const { data, error } = await supabase
           .from('user_finance_state')
@@ -136,6 +151,7 @@ export function useFinanceStore() {
         if (!active) return;
         if (error) {
           setSyncStatus('error');
+          setSyncError(formatSyncError(error));
           return;
         }
 
@@ -143,6 +159,7 @@ export function useFinanceStore() {
           skipNextCloudSyncRef.current = true;
           setState(data.state as FinanceState);
           setSyncStatus('synced');
+          setSyncError(null);
         } else {
           // Primeira vez do usuário: cria um espaço financeiro limpo e isolado para este login
           const displayName =
@@ -165,11 +182,20 @@ export function useFinanceStore() {
               { onConflict: 'user_id' }
             );
           if (active) {
-            setSyncStatus(upsertErr ? 'error' : 'synced');
+            if (upsertErr) {
+              setSyncStatus('error');
+              setSyncError(formatSyncError(upsertErr));
+            } else {
+              setSyncStatus('synced');
+              setSyncError(null);
+            }
           }
         }
       } catch {
-        if (active) setSyncStatus('error');
+        if (active) {
+          setSyncStatus('error');
+          setSyncError('Falha de conexão com o Supabase.');
+        }
       }
     };
 
@@ -199,7 +225,7 @@ export function useFinanceStore() {
       active = false;
       authListener.subscription.unsubscribe();
     };
-  }, [hydrated, supabaseConfigured]);
+  }, [hydrated, supabaseConfigured, formatSyncError]);
 
   // Sincronização automática com Supabase quando logado
   useEffect(() => {
@@ -213,8 +239,10 @@ export function useFinanceStore() {
     const supabase = createSupabaseBrowserClient();
     if (!supabase) return;
 
+    pendingCloudWriteRef.current = true;
     const timer = window.setTimeout(async () => {
       setSyncStatus('syncing');
+      setSyncError(null);
       try {
         const { error } = await supabase
           .from('user_finance_state')
@@ -226,14 +254,76 @@ export function useFinanceStore() {
             },
             { onConflict: 'user_id' }
           );
-        setSyncStatus(error ? 'error' : 'synced');
+        if (error) {
+          setSyncStatus('error');
+          setSyncError(formatSyncError(error));
+        } else {
+          setSyncStatus('synced');
+          setSyncError(null);
+        }
       } catch {
         setSyncStatus('error');
+        setSyncError('Falha de conexão com o Supabase.');
+      } finally {
+        pendingCloudWriteRef.current = false;
       }
     }, 650);
 
-    return () => window.clearTimeout(timer);
-  }, [state, hydrated, supabaseConfigured, authUser]);
+    return () => {
+      window.clearTimeout(timer);
+      pendingCloudWriteRef.current = false;
+    };
+  }, [state, hydrated, supabaseConfigured, authUser, formatSyncError]);
+
+  const syncNow = useCallback(async () => {
+    if (!supabaseConfigured || !authUser) return;
+    const supabase = createSupabaseBrowserClient();
+    if (!supabase) return;
+
+    setSyncStatus('syncing');
+    setSyncError(null);
+    try {
+      const { data, error } = await supabase
+        .from('user_finance_state')
+        .select('state')
+        .eq('user_id', authUser.id)
+        .maybeSingle();
+
+      if (error) {
+        setSyncStatus('error');
+        setSyncError(formatSyncError(error));
+        return;
+      }
+
+      if (data?.state) {
+        skipNextCloudSyncRef.current = true;
+        setState(data.state as FinanceState);
+      }
+      setSyncStatus('synced');
+      setSyncError(null);
+    } catch {
+      setSyncStatus('error');
+      setSyncError('Falha de conexão com o Supabase.');
+    }
+  }, [supabaseConfigured, authUser, formatSyncError]);
+
+  // Recarrega automaticamente da nuvem ao voltar para a aba/janela (Celular <-> Computador)
+  useEffect(() => {
+    if (!hydrated || !supabaseConfigured || !authUser) return;
+
+    const handleResume = () => {
+      if (document.visibilityState === 'visible' && !pendingCloudWriteRef.current) {
+        void syncNow();
+      }
+    };
+
+    window.addEventListener('focus', handleResume);
+    document.addEventListener('visibilitychange', handleResume);
+    return () => {
+      window.removeEventListener('focus', handleResume);
+      document.removeEventListener('visibilitychange', handleResume);
+    };
+  }, [hydrated, supabaseConfigured, authUser, syncNow]);
 
   const monthSummary = useMemo(
     () => computeMonthSummary(state, selectedMonth),
@@ -473,6 +563,8 @@ export function useFinanceStore() {
     saveAiKeys,
     authUser,
     syncStatus,
+    syncError,
+    syncNow,
     supabaseConfigured,
     addTransaction,
     addTransactionsBatch,

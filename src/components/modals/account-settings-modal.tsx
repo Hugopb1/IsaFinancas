@@ -9,6 +9,7 @@ import {
   Download,
   KeyRound,
   LogOut,
+  RefreshCw,
   RotateCcw,
   ShieldCheck,
   X,
@@ -27,6 +28,8 @@ interface AccountSettingsModalProps {
   userName: string;
   authUser: User | null;
   syncStatus: SyncStatus;
+  syncError?: string | null;
+  onSyncNow?: () => Promise<void>;
   supabaseConfigured: boolean;
   aiKeys: AIUserKeys;
   onSaveAiKeys: (keys: AIUserKeys) => void;
@@ -46,6 +49,8 @@ export function AccountSettingsModal({
   userName,
   authUser,
   syncStatus,
+  syncError,
+  onSyncNow,
   supabaseConfigured,
   aiKeys,
   onSaveAiKeys,
@@ -190,28 +195,60 @@ export function AccountSettingsModal({
                 .
               </p>
             ) : authUser ? (
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#e2e9f4] bg-white p-3">
-                <div>
-                  <p className="text-sm font-semibold text-[#132348]">
-                    {userName} ({authUser.email})
-                  </p>
-                  <p className="text-xs text-emerald-600">
-                    Status:{' '}
-                    {syncStatus === 'syncing'
-                      ? 'Sincronizando...'
-                      : syncStatus === 'error'
-                        ? 'Erro ao sincronizar'
-                        : 'Sincronizado na nuvem'}
-                  </p>
+              <div className="mt-3 space-y-2 rounded-xl border border-[#e2e9f4] bg-white p-3">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-semibold text-[#132348]">
+                      {userName} ({authUser.email})
+                    </p>
+                    <p
+                      className={`text-xs font-medium ${
+                        syncStatus === 'error'
+                          ? 'text-rose-600'
+                          : syncStatus === 'syncing'
+                            ? 'text-[#1b52df]'
+                            : 'text-emerald-600'
+                      }`}
+                    >
+                      Status:{' '}
+                      {syncStatus === 'syncing'
+                        ? 'Sincronizando...'
+                        : syncStatus === 'error'
+                          ? 'Erro ao sincronizar'
+                          : 'Sincronizado na nuvem'}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {onSyncNow && (
+                      <button
+                        type="button"
+                        onClick={() => void onSyncNow()}
+                        disabled={syncStatus === 'syncing'}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-[#e2e9f4] px-3 py-1.5 text-xs font-semibold text-[#1b52df] hover:bg-[#eaf0ff] disabled:opacity-60"
+                      >
+                        <RefreshCw
+                          className={`h-3.5 w-3.5 ${
+                            syncStatus === 'syncing' ? 'animate-spin' : ''
+                          }`}
+                        />
+                        <span>Sincronizar</span>
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={onSignOut}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-[#e2e9f4] px-3 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50"
+                    >
+                      <LogOut className="h-3.5 w-3.5" />
+                      <span>Sair</span>
+                    </button>
+                  </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={onSignOut}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#e2e9f4] px-3 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50"
-                >
-                  <LogOut className="h-3.5 w-3.5" />
-                  <span>Sair</span>
-                </button>
+                {syncError && (
+                  <p className="rounded-lg bg-rose-50 px-2.5 py-2 text-[11px] font-medium text-rose-700">
+                    {syncError}
+                  </p>
+                )}
               </div>
             ) : (
               <form onSubmit={handleAuthSubmit} className="mt-3 space-y-3">
