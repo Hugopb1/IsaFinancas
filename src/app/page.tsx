@@ -1,69 +1,127 @@
-import Image from "next/image";
+'use client';
 
-export default function Home() {
+import { useState } from 'react';
+import { AppShell, type NavTab } from '@/components/app-shell';
+import { DashboardView } from '@/components/views/dashboard-view';
+import { TransactionsView } from '@/components/views/transactions-view';
+import { AccountsView } from '@/components/views/accounts-view';
+import { ReportsView } from '@/components/views/reports-view';
+import { NewTransactionModal } from '@/components/modals/new-transaction-modal';
+import { AiAssistantModal } from '@/components/modals/ai-assistant-modal';
+import { AccountSettingsModal } from '@/components/modals/account-settings-modal';
+import { useFinanceStore } from '@/hooks/use-finance-store';
+
+export default function HomePage() {
+  const store = useFinanceStore();
+  const [activeTab, setActiveTab] = useState<NavTab>('dashboard');
+  const [newTxOpen, setNewTxOpen] = useState(false);
+  const [aiModalOpen, setAiModalOpen] = useState(false);
+  const [accountModalOpen, setAccountModalOpen] = useState(false);
+
+  const pendingCount = store.state.transactions.filter(
+    (tx) => tx.competenceMonth === store.selectedMonth && !tx.paid
+  ).length;
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <>
+      <AppShell
+        activeTab={activeTab}
+        onTabChange={setActiveTab}
+        onOpenNewTransaction={() => setNewTxOpen(true)}
+        onOpenAiAssistant={() => setAiModalOpen(true)}
+        onOpenAccountSettings={() => setAccountModalOpen(true)}
+        userName={store.state.userName}
+        isAuthenticated={Boolean(store.authUser)}
+        syncStatus={store.syncStatus}
+        pendingCount={pendingCount}
+      >
+        {activeTab === 'dashboard' && (
+          <DashboardView
+            state={store.state}
+            selectedMonth={store.selectedMonth}
+            onChangeMonth={store.setSelectedMonth}
+            monthSummary={store.monthSummary}
+            hideBalances={store.hideBalances}
+            onToggleHideBalances={store.toggleHideBalances}
+            onTogglePaid={store.togglePaid}
+            onNavigate={setActiveTab}
+            onOpenAiAssistant={() => setAiModalOpen(true)}
+            onOpenNewTransaction={() => setNewTxOpen(true)}
+          />
+        )}
+
+        {activeTab === 'transactions' && (
+          <TransactionsView
+            state={store.state}
+            selectedMonth={store.selectedMonth}
+            onChangeMonth={store.setSelectedMonth}
+            hideBalances={store.hideBalances}
+            onTogglePaid={store.togglePaid}
+            onDeleteTransaction={store.deleteTransaction}
+            onOpenNewTransaction={() => setNewTxOpen(true)}
+          />
+        )}
+
+        {activeTab === 'accounts' && (
+          <AccountsView
+            state={store.state}
+            selectedMonth={store.selectedMonth}
+            monthSummary={store.monthSummary}
+            hideBalances={store.hideBalances}
+            onAddAccount={store.addAccount}
+            onAddCreditCard={store.addCreditCard}
+          />
+        )}
+
+        {activeTab === 'reports' && (
+          <ReportsView
+            state={store.state}
+            selectedMonth={store.selectedMonth}
+            onChangeMonth={store.setSelectedMonth}
+            monthSummary={store.monthSummary}
+            hideBalances={store.hideBalances}
+            onUpdateBudget={store.updateBudget}
+          />
+        )}
+      </AppShell>
+
+      {newTxOpen && (
+        <NewTransactionModal
+          open={newTxOpen}
+          onClose={() => setNewTxOpen(false)}
+          state={store.state}
+          selectedMonth={store.selectedMonth}
+          aiKeys={store.aiKeys}
+          onSubmit={store.addTransaction}
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+      )}
+
+      {aiModalOpen && (
+        <AiAssistantModal
+          open={aiModalOpen}
+          onClose={() => setAiModalOpen(false)}
+          selectedMonth={store.selectedMonth}
+          monthSummary={store.monthSummary}
+          aiKeys={store.aiKeys}
+        />
+      )}
+
+      {accountModalOpen && (
+        <AccountSettingsModal
+          open={accountModalOpen}
+          onClose={() => setAccountModalOpen(false)}
+          userName={store.state.userName}
+          authUser={store.authUser}
+          syncStatus={store.syncStatus}
+          supabaseConfigured={store.supabaseConfigured}
+          aiKeys={store.aiKeys}
+          onSaveAiKeys={store.saveAiKeys}
+          onSignIn={store.signIn}
+          onSignUp={store.signUp}
+          onSignOut={store.signOut}
+          onResetDemoData={store.resetDemoData}
+        />
+      )}
+    </>
   );
 }

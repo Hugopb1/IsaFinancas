@@ -1,0 +1,464 @@
+'use client';
+
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { User } from '@supabase/supabase-js';
+import type {
+  Account,
+  AIUserKeys,
+  CreditCard,
+  FinanceState,
+  Transaction,
+} from '@/types/finance';
+import {
+  computeMonthSummary,
+  createTransactionsFromInput,
+  type CreateTransactionInput,
+} from '@/lib/finance-utils';
+import {
+  createFreshUserState,
+  DEFAULT_MONTH,
+} from '@/lib/demo-data';
+import {
+  createSupabaseBrowserClient,
+  isSupabaseConfigured,
+} from '@/lib/supabase/client';
+
+const STORAGE_STATE_KEY = 'isabelle_financas_state_v2';
+const STORAGE_AI_KEYS = 'isabelle_financas_ai_keys_v1';
+const STORAGE_HIDE_BALANCES = 'isabelle_financas_hide_balances_v1';
+
+function getUserStateStorageKey(userId?: string | null): string {
+  return userId ? `${STORAGE_STATE_KEY}_${userId}` : STORAGE_STATE_KEY;
+}
+
+export type SyncStatus = 'local' | 'syncing' | 'synced' | 'error';
+
+function generateLocalId(prefix: string): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return `${prefix}_${crypto.randomUUID().slice(0, 8)}`;
+  }
+  return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+}
+
+function applyAccountDelta(
+  accounts: Account[],
+  tx: Pick<Transaction, 'type' | 'amountCents' | 'accountId' | 'paymentMethod'>,
+  direction: 1 | -1
+): Account[] {
+  if (!tx.accountId || tx.paymentMethod === 'credit') return accounts;
+  const sign = tx.type === 'income' ? 1 : tx.type === 'expense' ? -1 : 0;
+  if (sign === 0) return accounts;
+
+  const delta = sign * tx.amountCents * direction;
+  return accounts.map((acc) =>
+    acc.id === tx.accountId
+      ? { ...acc, balanceCents: acc.balanceCents + delta }
+      : acc
+  );
+}
+
+export function useFinanceStore() {
+  const [state, setState] = useState<FinanceState>(() => createFreshUserState('Você'));
+  const [hydrated, setHydrated] = useState(false);
+  const [selectedMonth, setSelectedMonth] = useState<string>(DEFAULT_MONTH);
+  const [hideBalances, setHideBalances] = useState<boolean>(false);
+  const [aiKeys, setAiKeys] = useState<AIUserKeys>({});
+  const [authUser, setAuthUser] = useState<User | null>(null);
+  const [syncStatus, setSyncStatus] = useState<SyncStatus>('local');
+
+  const supabaseConfigured = isSupabaseConfigured();
+  const skipNextCloudSyncRef = useRef(false);
+
+  // Hidratação inicial do localStorage
+  useEffect(() => {
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      try {
+        const rawState = localStorage.getItem(STORAGE_STATE_KEY);
+        if (rawState) {
+          const parsed = JSON.parse(rawState) as FinanceState;
+          if (parsed && Array.isArray(parsed.accounts) && Array.isArray(parsed.transactions)) {
+            setState(parsed);
+          }
+        }
+
+        const rawKeys = localStorage.getItem(STORAGE_AI_KEYS);
+        if (rawKeys) {
+          setAiKeys(JSON.parse(rawKeys) as AIUserKeys);
+        }
+
+        const rawHide = localStorage.getItem(STORAGE_HIDE_BALANCES);
+        if (rawHide === 'true') {
+          setHideBalances(true);
+        }
+      } catch {
+        // Ignora erros de leitura do localStorage
+      } finally {
+        setHydrated(true);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Persiste estado no localStorage imediatamente após hidratação (isolado por usuário)
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      const storageKey = getUserStateStorageKey(authUser?.id);
+      localStorage.setItem(storageKey, JSON.stringify(state));
+    } catch {
+      // Ignora quota exceeded
+    }
+  }, [state, hydrated, authUser?.id]);
+
+  // Carrega sessão e dados do Supabase quando configurado
+  useEffect(() => {
+    if (!hydrated || !supabaseConfigured) return;
+    const supabase = createSupabaseBrowserClient();
+    if (!supabase) return;
+
+    let active = true;
+
+    const loadCloudState = async (user: User) => {
+      setSyncStatus('syncing');
+      try {
+        const { data, error } = await supabase
+          .from('user_finance_state')
+          .select('state')
+          .eq('user_id', user.id)
+          .maybeSingle();
+
+        if (!active) return;
+        if (error) {
+          setSyncStatus('error');
+          return;
+        }
+
+        if (data?.state) {
+          skipNextCloudSyncRef.current = true;
+          setState(data.state as FinanceState);
+          setSyncStatus('synced');
+        } else {
+          // Primeira vez do usuário: cria um espaço financeiro limpo e isolado para este login
+          const displayName =
+            (typeof user.user_metadata?.full_name === 'string' &&
+              user.user_metadata.full_name.trim()) ||
+            user.email?.split('@')[0] ||
+            'Usuário';
+          const freshState = createFreshUserState(displayName);
+          skipNextCloudSyncRef.current = true;
+          setState(freshState);
+
+          const { error: upsertErr } = await supabase
+            .from('user_finance_state')
+            .upsert(
+              {
+                user_id: user.id,
+                state: freshState,
+                updated_at: new Date().toISOString(),
+              },
+              { onConflict: 'user_id' }
+            );
+          if (active) {
+            setSyncStatus(upsertErr ? 'error' : 'synced');
+          }
+        }
+      } catch {
+        if (active) setSyncStatus('error');
+      }
+    };
+
+    supabase.auth.getUser().then(({ data }) => {
+      if (!active) return;
+      const user = data.user ?? null;
+      setAuthUser(user);
+      if (user) {
+        loadCloudState(user);
+      } else {
+        setSyncStatus('local');
+      }
+    });
+
+    const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!active) return;
+      const user = session?.user ?? null;
+      setAuthUser(user);
+      if (user) {
+        loadCloudState(user);
+      } else {
+        setSyncStatus('local');
+      }
+    });
+
+    return () => {
+      active = false;
+      authListener.subscription.unsubscribe();
+    };
+  }, [hydrated, supabaseConfigured]);
+
+  // Sincronização automática com Supabase quando logado
+  useEffect(() => {
+    if (!hydrated || !supabaseConfigured || !authUser) return;
+
+    if (skipNextCloudSyncRef.current) {
+      skipNextCloudSyncRef.current = false;
+      return;
+    }
+
+    const supabase = createSupabaseBrowserClient();
+    if (!supabase) return;
+
+    const timer = window.setTimeout(async () => {
+      setSyncStatus('syncing');
+      try {
+        const { error } = await supabase
+          .from('user_finance_state')
+          .upsert(
+            {
+              user_id: authUser.id,
+              state,
+              updated_at: new Date().toISOString(),
+            },
+            { onConflict: 'user_id' }
+          );
+        setSyncStatus(error ? 'error' : 'synced');
+      } catch {
+        setSyncStatus('error');
+      }
+    }, 650);
+
+    return () => window.clearTimeout(timer);
+  }, [state, hydrated, supabaseConfigured, authUser]);
+
+  const monthSummary = useMemo(
+    () => computeMonthSummary(state, selectedMonth),
+    [state, selectedMonth]
+  );
+
+  const toggleHideBalances = useCallback(() => {
+    setHideBalances((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem(STORAGE_HIDE_BALANCES, String(next));
+      } catch {
+        // Ignora
+      }
+      return next;
+    });
+  }, []);
+
+  const saveAiKeys = useCallback((keys: AIUserKeys) => {
+    const cleaned: AIUserKeys = {
+      geminiKey: keys.geminiKey?.trim() || undefined,
+      groqKey: keys.groqKey?.trim() || undefined,
+      openrouterKey: keys.openrouterKey?.trim() || undefined,
+    };
+    setAiKeys(cleaned);
+    try {
+      localStorage.setItem(STORAGE_AI_KEYS, JSON.stringify(cleaned));
+    } catch {
+      // Ignora
+    }
+  }, []);
+
+  const addTransaction = useCallback((input: CreateTransactionInput) => {
+    setState((prev) => {
+      const created = createTransactionsFromInput(input, prev.creditCards);
+      let nextAccounts = prev.accounts;
+      for (const tx of created) {
+        if (tx.paid) {
+          nextAccounts = applyAccountDelta(nextAccounts, tx, 1);
+        }
+      }
+      return {
+        ...prev,
+        accounts: nextAccounts,
+        transactions: [...created, ...prev.transactions],
+      };
+    });
+  }, []);
+
+  const togglePaid = useCallback((transactionId: string) => {
+    setState((prev) => {
+      const target = prev.transactions.find((t) => t.id === transactionId);
+      if (!target) return prev;
+
+      const nextPaid = !target.paid;
+      const nextAccounts = applyAccountDelta(
+        prev.accounts,
+        target,
+        nextPaid ? 1 : -1
+      );
+
+      return {
+        ...prev,
+        accounts: nextAccounts,
+        transactions: prev.transactions.map((t) =>
+          t.id === transactionId ? { ...t, paid: nextPaid } : t
+        ),
+      };
+    });
+  }, []);
+
+  const deleteTransaction = useCallback((transactionId: string) => {
+    setState((prev) => {
+      const target = prev.transactions.find((t) => t.id === transactionId);
+      if (!target) return prev;
+
+      const nextAccounts = target.paid
+        ? applyAccountDelta(prev.accounts, target, -1)
+        : prev.accounts;
+
+      return {
+        ...prev,
+        accounts: nextAccounts,
+        transactions: prev.transactions.filter((t) => t.id !== transactionId),
+      };
+    });
+  }, []);
+
+  const addAccount = useCallback((input: Omit<Account, 'id'>) => {
+    const newAccount: Account = {
+      ...input,
+      id: generateLocalId('acc'),
+    };
+    setState((prev) => ({
+      ...prev,
+      accounts: [...prev.accounts, newAccount],
+    }));
+  }, []);
+
+  const addCreditCard = useCallback((input: Omit<CreditCard, 'id'>) => {
+    const newCard: CreditCard = {
+      ...input,
+      id: generateLocalId('card'),
+    };
+    setState((prev) => ({
+      ...prev,
+      creditCards: [...prev.creditCards, newCard],
+    }));
+  }, []);
+
+  const updateBudget = useCallback(
+    (categoryId: string, month: string, limitCents: number) => {
+      setState((prev) => {
+        const existingIndex = prev.budgets.findIndex(
+          (b) => b.categoryId === categoryId && b.month === month
+        );
+
+        if (limitCents <= 0) {
+          return {
+            ...prev,
+            budgets: prev.budgets.filter(
+              (b) => !(b.categoryId === categoryId && b.month === month)
+            ),
+          };
+        }
+
+        if (existingIndex >= 0) {
+          const nextBudgets = [...prev.budgets];
+          nextBudgets[existingIndex] = {
+            ...nextBudgets[existingIndex],
+            limitCents: Math.round(limitCents),
+          };
+          return { ...prev, budgets: nextBudgets };
+        }
+
+        return {
+          ...prev,
+          budgets: [
+            ...prev.budgets,
+            {
+              id: generateLocalId('bdg'),
+              categoryId,
+              month,
+              limitCents: Math.round(limitCents),
+            },
+          ],
+        };
+      });
+    },
+    []
+  );
+
+  const resetDemoData = useCallback(() => {
+    setState((prev) => createFreshUserState(prev.userName || 'Você'));
+    setSelectedMonth(DEFAULT_MONTH);
+  }, []);
+
+  const signIn = useCallback(
+    async (email: string, password: string): Promise<{ error?: string }> => {
+      const supabase = createSupabaseBrowserClient();
+      if (!supabase) {
+        return { error: 'Supabase não está configurado neste ambiente.' };
+      }
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) return { error: error.message };
+      return {};
+    },
+    []
+  );
+
+  const signUp = useCallback(
+    async (
+      email: string,
+      password: string,
+      fullName?: string
+    ): Promise<{ error?: string }> => {
+      const supabase = createSupabaseBrowserClient();
+      if (!supabase) {
+        return { error: 'Supabase não está configurado neste ambiente.' };
+      }
+      const { error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: fullName
+          ? { data: { full_name: fullName.trim() } }
+          : undefined,
+      });
+      if (error) return { error: error.message };
+      if (fullName?.trim()) {
+        setState((prev) => ({ ...prev, userName: fullName.trim() }));
+      }
+      return {};
+    },
+    []
+  );
+
+  const signOut = useCallback(async () => {
+    const supabase = createSupabaseBrowserClient();
+    if (!supabase) return;
+    await supabase.auth.signOut();
+    setAuthUser(null);
+    setSyncStatus('local');
+    setState(createFreshUserState('Você'));
+  }, []);
+
+  return {
+    state,
+    hydrated,
+    selectedMonth,
+    setSelectedMonth,
+    monthSummary,
+    hideBalances,
+    toggleHideBalances,
+    aiKeys,
+    saveAiKeys,
+    authUser,
+    syncStatus,
+    supabaseConfigured,
+    addTransaction,
+    togglePaid,
+    deleteTransaction,
+    addAccount,
+    addCreditCard,
+    updateBudget,
+    resetDemoData,
+    signIn,
+    signUp,
+    signOut,
+  };
+}
