@@ -172,7 +172,8 @@ export interface CreateTransactionInput {
   paymentMethod: PaymentMethod;
   paid?: boolean;
   installments?: number;
-  splits?: Array<{ personName: string; amountCents: number; paid?: boolean }>;
+  competenceMonthOverride?: string;
+  splits?: Array<{ id?: string; personName: string; amountCents: number; paid?: boolean }>;
   notes?: string;
 }
 
@@ -192,9 +193,11 @@ export function createTransactionsFromInput(
       ? creditCards.find((c) => c.id === input.creditCardId)
       : undefined;
 
-  const firstCompetenceMonth = card
-    ? getCardInvoiceMonth(input.dateISO, card.closingDay)
-    : input.dateISO.slice(0, 7);
+  const firstCompetenceMonth =
+    input.competenceMonthOverride ||
+    (card
+      ? getCardInvoiceMonth(input.dateISO, card.closingDay)
+      : input.dateISO.slice(0, 7));
 
   const cleanedSplits = (input.splits ?? [])
     .map((s) => ({

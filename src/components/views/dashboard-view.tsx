@@ -12,13 +12,14 @@ import {
   Eye,
   EyeOff,
   Landmark,
+  Pencil,
   Plus,
   Sparkles,
   Upload,
   Users,
   Wallet,
 } from 'lucide-react';
-import type { FinanceState } from '@/types/finance';
+import type { FinanceState, Transaction } from '@/types/finance';
 import {
   formatBRL,
   formatMonthLabel,
@@ -36,6 +37,7 @@ interface DashboardViewProps {
   hideBalances: boolean;
   onToggleHideBalances: () => void;
   onTogglePaid: (txId: string) => void;
+  onEditTransaction?: (tx: Transaction) => void;
   onNavigate: (tab: NavTab) => void;
   onOpenAiAssistant: () => void;
   onOpenNewTransaction: () => void;
@@ -76,6 +78,7 @@ export function DashboardView({
   hideBalances,
   onToggleHideBalances,
   onTogglePaid,
+  onEditTransaction,
   onNavigate,
   onOpenAiAssistant,
   onOpenNewTransaction,
@@ -361,7 +364,7 @@ export function DashboardView({
                       </div>
                     </div>
 
-                    <div className="flex shrink-0 items-center gap-2">
+                    <div className="flex shrink-0 items-center gap-1.5">
                       <span
                         className={`text-sm font-bold ${
                           isIncome ? 'text-[#60a5fa]' : 'text-[#f3f4f2]'
@@ -369,6 +372,17 @@ export function DashboardView({
                       >
                         {isIncome ? '+' : '-'} {maskValue(tx.amountCents)}
                       </span>
+                      {onEditTransaction && (
+                        <button
+                          type="button"
+                          onClick={() => onEditTransaction(tx)}
+                          aria-label={`Editar ${tx.description}`}
+                          title="Editar lançamento"
+                          className="rounded-full p-1.5 text-[#737a72] transition-colors hover:bg-[#2f6bff]/15 hover:text-[#60a5fa]"
+                        >
+                          <Pencil className="h-3.5 w-3.5" />
+                        </button>
+                      )}
                       <button
                         type="button"
                         onClick={() => onTogglePaid(tx.id)}

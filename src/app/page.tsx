@@ -1,6 +1,13 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { Calendar, X } from 'lucide-react';
+import type { Transaction } from '@/types/finance';
+import {
+  formatMonthLabel,
+  getCardInvoiceMonth,
+  type CreateTransactionInput,
+} from '@/lib/finance-utils';
 import { AppShell, type NavTab } from '@/components/app-shell';
 import { DashboardView } from '@/components/views/dashboard-view';
 import { TransactionsView } from '@/components/views/transactions-view';
@@ -17,9 +24,66 @@ export default function HomePage() {
   const store = useFinanceStore();
   const [activeTab, setActiveTab] = useState<NavTab>('dashboard');
   const [newTxOpen, setNewTxOpen] = useState(false);
+  const [editingTransaction, setEditingTransaction] =
+    useState<Transaction | null>(null);
+  const [savedMonthToast, setSavedMonthToast] = useState<string | null>(null);
   const [aiModalOpen, setAiModalOpen] = useState(false);
   const [accountModalOpen, setAccountModalOpen] = useState(false);
   const [importModalOpen, setImportModalOpen] = useState(false);
+
+  useEffect(() => {
+    if (!savedMonthToast) return;
+    const timer = window.setTimeout(() => {
+      setSavedMonthToast(null);
+    }, 6000);
+    return () => window.clearTimeout(timer);
+  }, [savedMonthToast]);
+
+  const openNewTransactionModal = () => {
+    setEditingTransaction(null);
+    setNewTxOpen(true);
+  };
+
+  const handleEditTransaction = (tx: Transaction) => {
+    setEditingTransaction(tx);
+    setNewTxOpen(true);
+  };
+
+  const resolveTargetMonth = (input: CreateTransactionInput): string => {
+    if (input.competenceMonthOverride) return input.competenceMonthOverride;
+    if (
+      input.paymentMethod === 'credit' &&
+      input.type === 'expense' &&
+      input.creditCardId
+    ) {
+      const card = store.state.creditCards.find(
+        (c) => c.id === input.creditCardId
+      );
+      if (card) {
+        return getCardInvoiceMonth(input.dateISO, card.closingDay);
+      }
+    }
+    return input.dateISO.slice(0, 7);
+  };
+
+  const handleAddTransaction = (input: CreateTransactionInput) => {
+    store.addTransaction(input);
+    const targetMonth = resolveTargetMonth(input);
+    if (targetMonth !== store.selectedMonth) {
+      setSavedMonthToast(targetMonth);
+    }
+  };
+
+  const handleUpdateTransaction = (
+    transactionId: string,
+    input: CreateTransactionInput
+  ) => {
+    store.updateTransaction(transactionId, input);
+    const targetMonth = resolveTargetMonth(input);
+    if (targetMonth !== store.selectedMonth) {
+      setSavedMonthToast(targetMonth);
+    }
+  };
 
   const pendingCount = store.state.transactions.filter(
     (tx) => tx.competenceMonth === store.selectedMonth && !tx.paid
@@ -30,7 +94,7 @@ export default function HomePage() {
       <AppShell
         activeTab={activeTab}
         onTabChange={setActiveTab}
-        onOpenNewTransaction={() => setNewTxOpen(true)}
+        onOpenNewTransaction={openNewTransactionModal}
         onOpenAiAssistant={() => setAiModalOpen(true)}
         onOpenAccountSettings={() => setAccountModalOpen(true)}
         userName={store.state.userName}
@@ -47,9 +111,10 @@ export default function HomePage() {
             hideBalances={store.hideBalances}
             onToggleHideBalances={store.toggleHideBalances}
             onTogglePaid={store.togglePaid}
+            onEditTransaction={handleEditTransaction}
             onNavigate={setActiveTab}
             onOpenAiAssistant={() => setAiModalOpen(true)}
-            onOpenNewTransaction={() => setNewTxOpen(true)}
+            onOpenNewTransaction={openNewTransactionModal}
             onOpenImport={() => setImportModalOpen(true)}
             onOpenSplits={() => setActiveTab('splits')}
           />
@@ -63,7 +128,8 @@ export default function HomePage() {
             hideBalances={store.hideBalances}
             onTogglePaid={store.togglePaid}
             onDeleteTransaction={store.deleteTransaction}
-            onOpenNewTransaction={() => setNewTxOpen(true)}
+            onEditTransaction={handleEditTransaction}
+            onOpenNewTransaction={openNewTransactionModal}
             onOpenImport={() => setImportModalOpen(true)}
           />
         )}
@@ -76,7 +142,7 @@ export default function HomePage() {
             hideBalances={store.hideBalances}
             onToggleSplitPaid={store.toggleSplitPaid}
             onMarkPersonSplitsPaid={store.markPersonSplitsPaid}
-            onOpenNewTransaction={() => setNewTxOpen(true)}
+            onOpenNewTransaction={openNewTransactionModal}
           />
         )}
 
@@ -107,12 +173,48 @@ export default function HomePage() {
       {newTxOpen && (
         <NewTransactionModal
           open={newTxOpen}
-          onClose={() => setNewTxOpen(false)}
+          onClose={() => {
+            setNewTxOpen(false);
+            setEditingTransaction(null);
+          }}
           state={store.state}
           selectedMonth={store.selectedMonth}
           aiKeys={store.aiKeys}
-          onSubmit={store.addTransaction}
+          onSubmit={handleAddTransaction}
+          initialTransaction={editingTransaction}
+          onUpdate={handleUpdateTransaction}
         />
+      )}
+
+      {savedMonthToast && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-24 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-2xl border border-[#2f6bff]/50 bg-[#1a1b19] px-4 py-3 text-sm text-[#f3f4f2] shadow-2xl shadow-black/60 sm:bottom-6"
+        >
+          <Calendar className="h-4 w-4 shrink-0 text-[#60a5fa]" />
+          <span className="whitespace-nowrap font-medium">
+            Salvo em {formatMonthLabel(savedMonthToast)}
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              store.setSelectedMonth(savedMonthToast);
+              setSavedMonthToast(null);
+            }}
+            className="whitespace-nowrap rounded-xl bg-[#2f6bff] px-3 py-1.5 text-xs font-bold text-[#111210] transition-colors hover:bg-[#2457d6]"
+          >
+            Ver mês
+          </button>
+          <button
+            type="button"
+            onClick={() => setSavedMonthToast(null)}
+            aria-label="Fechar aviso"
+            className="rounded-lg p-1 text-[#737a72] transition-colors hover:bg-[#222421] hover:text-[#f3f4f2]"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
       )}
 
       {aiModalOpen && (

@@ -19,10 +19,14 @@ import type {
   FinanceState,
   ParsedTransactionData,
   PaymentMethod,
+  Transaction,
 } from '@/types/finance';
 import {
   formatBRL,
+  formatMonthLabel,
+  getCardInvoiceMonth,
   parseBRLInputToCents,
+  shiftMonth,
   type CreateTransactionInput,
 } from '@/lib/finance-utils';
 import { getTodayLocalISO } from '@/lib/demo-data';
@@ -69,6 +73,15 @@ interface NewTransactionModalProps {
   selectedMonth: string;
   aiKeys: AIUserKeys;
   onSubmit: (input: CreateTransactionInput) => void;
+  initialTransaction?: Transaction | null;
+  onUpdate?: (transactionId: string, input: CreateTransactionInput) => void;
+}
+
+interface SplitRowState {
+  id: string;
+  personName: string;
+  amountStr: string;
+  paid?: boolean;
 }
 
 const PROVIDER_LABELS: Record<AIProviderId, string> = {
@@ -84,7 +97,11 @@ export function NewTransactionModal({
   state,
   aiKeys,
   onSubmit,
+  initialTransaction,
+  onUpdate,
 }: NewTransactionModalProps) {
+  const isEditing = Boolean(initialTransaction);
+
   const [aiPrompt, setAiPrompt] = useState('');
   const [aiLoading, setAiLoading] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
@@ -92,24 +109,61 @@ export function NewTransactionModal({
   const [isListening, setIsListening] = useState(false);
   const recognitionRef = useRef<SpeechRecognitionInstanceLike | null>(null);
 
-  const [type, setType] = useState<'income' | 'expense'>('expense');
-  const [amountStr, setAmountStr] = useState('');
-  const [description, setDescription] = useState('');
+  const [type, setType] = useState<'income' | 'expense'>(() =>
+    initialTransaction?.type === 'income' ? 'income' : 'expense'
+  );
+  const [amountStr, setAmountStr] = useState(() =>
+    initialTransaction
+      ? (initialTransaction.amountCents / 100).toFixed(2).replace('.', ',')
+      : ''
+  );
+  const [description, setDescription] = useState(
+    () => initialTransaction?.description ?? ''
+  );
   const [categoryId, setCategoryId] = useState(
-    () => state.categories.find((c) => c.type === 'expense')?.id ?? ''
+    () =>
+      initialTransaction?.categoryId ??
+      state.categories.find((c) => c.type === 'expense')?.id ??
+      ''
   );
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('pix');
-  const [accountId, setAccountId] = useState(() => state.accounts[0]?.id ?? '');
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(
+    () => initialTransaction?.paymentMethod ?? 'pix'
+  );
+  const [accountId, setAccountId] = useState(
+    () => initialTransaction?.accountId ?? state.accounts[0]?.id ?? ''
+  );
   const [creditCardId, setCreditCardId] = useState(
-    () => state.creditCards[0]?.id ?? ''
+    () => initialTransaction?.creditCardId ?? state.creditCards[0]?.id ?? ''
   );
-  const [installments, setInstallments] = useState(1);
-  const [dateISO, setDateISO] = useState(() => getTodayLocalISO());
-  const [paid, setPaid] = useState(true);
-  const [enableSplits, setEnableSplits] = useState(false);
-  const [splitRows, setSplitRows] = useState<
-    Array<{ id: string; personName: string; amountStr: string }>
-  >([{ id: 'split_1', personName: '', amountStr: '' }]);
+  const [installments, setInstallments] = useState(
+    () => initialTransaction?.totalInstallments ?? 1
+  );
+  const [dateISO, setDateISO] = useState(
+    () => initialTransaction?.dateISO ?? getTodayLocalISO()
+  );
+  const [invoiceMonthOverride, setInvoiceMonthOverride] = useState<string | null>(
+    () =>
+      initialTransaction && initialTransaction.paymentMethod === 'credit'
+        ? initialTransaction.competenceMonth
+        : null
+  );
+  const [paid, setPaid] = useState(() =>
+    initialTransaction ? initialTransaction.paid : true
+  );
+  const [enableSplits, setEnableSplits] = useState(() =>
+    Boolean(initialTransaction?.splits && initialTransaction.splits.length > 0)
+  );
+  const [splitRows, setSplitRows] = useState<SplitRowState[]>(() => {
+    if (initialTransaction?.splits && initialTransaction.splits.length > 0) {
+      return initialTransaction.splits.map((s) => ({
+        id: s.id,
+        personName: s.personName,
+        amountStr: (s.amountCents / 100).toFixed(2).replace('.', ','),
+        paid: s.paid,
+      }));
+    }
+    return [{ id: 'split_1', personName: '', amountStr: '' }];
+  });
 
   const knownPeople = useMemo(() => {
     const map = new Map<string, string>();
@@ -144,6 +198,28 @@ export function NewTransactionModal({
   const effectiveCategoryId = availableCategories.some((c) => c.id === categoryId)
     ? categoryId
     : (availableCategories[0]?.id ?? '');
+
+  const selectedCard = useMemo(
+    () => state.creditCards.find((c) => c.id === creditCardId),
+    [state.creditCards, creditCardId]
+  );
+
+  const purchaseMonth = dateISO.slice(0, 7);
+  const nextPurchaseMonth = shiftMonth(purchaseMonth, 1);
+  const predictedInvoiceMonth = selectedCard
+    ? getCardInvoiceMonth(dateISO, selectedCard.closingDay)
+    : purchaseMonth;
+
+  const invoiceMonthOptions = useMemo(() => {
+    const opts = [purchaseMonth, nextPurchaseMonth];
+    if (invoiceMonthOverride && !opts.includes(invoiceMonthOverride)) {
+      opts.push(invoiceMonthOverride);
+      opts.sort();
+    }
+    return opts;
+  }, [purchaseMonth, nextPurchaseMonth, invoiceMonthOverride]);
+
+  const effectiveInvoiceMonth = invoiceMonthOverride ?? predictedInvoiceMonth;
 
   if (!open) return null;
 
@@ -185,6 +261,7 @@ export function NewTransactionModal({
       setPaymentMethod(parsed.paymentMethod);
       setInstallments(Math.max(1, parsed.installments || 1));
       setDateISO(parsed.dateISO);
+      setInvoiceMonthOverride(null);
       setPaid(parsed.paymentMethod !== 'credit');
 
       const matchedCat = state.categories.find(
@@ -341,25 +418,39 @@ export function NewTransactionModal({
       type === 'expense' && enableSplits
         ? splitRows
             .map((row) => ({
+              id: row.id.startsWith('split_') ? undefined : row.id,
               personName: row.personName.trim(),
               amountCents: parseBRLInputToCents(row.amountStr),
+              paid: row.paid,
             }))
             .filter((s) => s.personName.length > 0 && s.amountCents > 0)
         : [];
 
-    onSubmit({
+    const payload: CreateTransactionInput = {
       type,
       description: description.trim(),
       amountCents,
       dateISO,
       categoryId: effectiveCategoryId,
-      paymentMethod: type === 'income' && paymentMethod === 'credit' ? 'pix' : paymentMethod,
+      paymentMethod:
+        type === 'income' && paymentMethod === 'credit' ? 'pix' : paymentMethod,
       accountId: isCredit ? undefined : accountId || undefined,
       creditCardId: isCredit ? creditCardId || undefined : undefined,
-      installments: isCredit ? installments : 1,
-      paid: isCredit ? false : paid,
+      installments: isCredit && !isEditing ? installments : 1,
+      paid: isCredit
+        ? initialTransaction
+          ? initialTransaction.paid
+          : false
+        : paid,
+      competenceMonthOverride: isCredit ? effectiveInvoiceMonth : undefined,
       splits: validSplits.length > 0 ? validSplits : undefined,
-    });
+    };
+
+    if (initialTransaction && onUpdate) {
+      onUpdate(initialTransaction.id, payload);
+    } else {
+      onSubmit(payload);
+    }
     onClose();
   };
 
@@ -375,7 +466,9 @@ export function NewTransactionModal({
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 p-0 backdrop-blur-xs sm:items-center sm:p-4">
       <div className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-t-3xl border border-[#2a2c29] bg-[#1a1b19] p-5 text-[#f3f4f2] shadow-2xl sm:rounded-2xl sm:p-6">
         <div className="flex items-center justify-between border-b border-[#2a2c29] pb-3.5">
-          <h2 className="text-lg font-bold text-[#f3f4f2]">Novo lançamento</h2>
+          <h2 className="text-lg font-bold text-[#f3f4f2]">
+            {isEditing ? 'Editar lançamento' : 'Novo lançamento'}
+          </h2>
           <button
             type="button"
             onClick={onClose}
@@ -387,7 +480,8 @@ export function NewTransactionModal({
         </div>
 
         {/* Caixa Agente IA */}
-        <div className="mt-4 rounded-2xl border border-[#2653c4]/60 bg-[#2f6bff]/10 p-4">
+        {!isEditing && (
+          <div className="mt-4 rounded-2xl border border-[#2653c4]/60 bg-[#2f6bff]/10 p-4">
           <div className="flex items-center justify-between gap-2">
             <label
               htmlFor="ai-tx-input"
@@ -469,6 +563,7 @@ export function NewTransactionModal({
             <p className="mt-2 text-xs font-medium text-[#f06573]">{aiError}</p>
           )}
         </div>
+        )}
 
         {/* Formulário manual */}
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
@@ -524,7 +619,10 @@ export function NewTransactionModal({
                 type="date"
                 required
                 value={dateISO}
-                onChange={(e) => setDateISO(e.target.value)}
+                onChange={(e) => {
+                  setDateISO(e.target.value);
+                  setInvoiceMonthOverride(null);
+                }}
                 className="w-full rounded-xl border border-[#2a2c29] bg-[#222421] px-3 py-2 text-sm text-[#f3f4f2] focus:border-[#2f6bff] focus:outline-none"
               />
             </div>
@@ -585,40 +683,71 @@ export function NewTransactionModal({
           </div>
 
           {isCreditMode ? (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div>
-                <label className="mb-1 block text-xs font-semibold text-[#9ca39b]">
-                  Cartão de crédito
-                </label>
-                <select
-                  value={creditCardId}
-                  onChange={(e) => setCreditCardId(e.target.value)}
-                  className="w-full rounded-xl border border-[#2a2c29] bg-[#222421] px-3 py-2 text-sm text-[#f3f4f2] focus:border-[#2f6bff] focus:outline-none"
-                >
-                  {state.creditCards.map((card) => (
-                    <option key={card.id} value={card.id}>
-                      {card.name}
-                    </option>
-                  ))}
-                </select>
+            <div className="space-y-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-[#9ca39b]">
+                    Cartão de crédito
+                  </label>
+                  <select
+                    value={creditCardId}
+                    onChange={(e) => {
+                      setCreditCardId(e.target.value);
+                      setInvoiceMonthOverride(null);
+                    }}
+                    className="w-full rounded-xl border border-[#2a2c29] bg-[#222421] px-3 py-2 text-sm text-[#f3f4f2] focus:border-[#2f6bff] focus:outline-none"
+                  >
+                    {state.creditCards.length === 0 ? (
+                      <option value="">
+                        Cartão avulso (sem cartão cadastrado)
+                      </option>
+                    ) : (
+                      state.creditCards.map((card) => (
+                        <option key={card.id} value={card.id}>
+                          {card.name}
+                        </option>
+                      ))
+                    )}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-[#9ca39b]">
+                    Mês da fatura
+                  </label>
+                  <select
+                    value={effectiveInvoiceMonth}
+                    onChange={(e) => setInvoiceMonthOverride(e.target.value)}
+                    className="w-full rounded-xl border border-[#2a2c29] bg-[#222421] px-3 py-2 text-sm text-[#f3f4f2] focus:border-[#2f6bff] focus:outline-none"
+                  >
+                    {invoiceMonthOptions.map((monthKey) => (
+                      <option key={monthKey} value={monthKey}>
+                        {formatMonthLabel(monthKey)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
-              <div>
-                <label className="mb-1 block text-xs font-semibold text-[#9ca39b]">
-                  Parcelas
-                </label>
-                <input
-                  type="number"
-                  min={1}
-                  max={48}
-                  value={installments}
-                  onChange={(e) =>
-                    setInstallments(
-                      Math.max(1, Number.parseInt(e.target.value, 10) || 1)
-                    )
-                  }
-                  className="w-full rounded-xl border border-[#2a2c29] bg-[#222421] px-3 py-2 text-sm text-[#f3f4f2] focus:border-[#2f6bff] focus:outline-none"
-                />
-              </div>
+
+              {!isEditing && (
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-[#9ca39b]">
+                    Parcelas
+                  </label>
+                  <input
+                    type="number"
+                    min={1}
+                    max={48}
+                    value={installments}
+                    onChange={(e) =>
+                      setInstallments(
+                        Math.max(1, Number.parseInt(e.target.value, 10) || 1)
+                      )
+                    }
+                    className="w-full rounded-xl border border-[#2a2c29] bg-[#222421] px-3 py-2 text-sm text-[#f3f4f2] focus:border-[#2f6bff] focus:outline-none"
+                  />
+                </div>
+              )}
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:items-end">
@@ -773,7 +902,7 @@ export function NewTransactionModal({
                   : 'bg-[#2f6bff] text-[#111210] hover:bg-[#2457d6]'
               }`}
             >
-              Salvar lançamento
+              {isEditing ? 'Salvar alterações' : 'Salvar lançamento'}
             </button>
           </div>
         </form>

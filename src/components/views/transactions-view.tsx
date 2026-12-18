@@ -6,12 +6,13 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
+  Pencil,
   Plus,
   Search,
   Trash2,
   Upload,
 } from 'lucide-react';
-import type { FinanceState } from '@/types/finance';
+import type { FinanceState, Transaction } from '@/types/finance';
 import {
   formatBRL,
   formatMonthLabel,
@@ -26,6 +27,7 @@ interface TransactionsViewProps {
   hideBalances: boolean;
   onTogglePaid: (txId: string) => void;
   onDeleteTransaction: (txId: string) => void;
+  onEditTransaction?: (tx: Transaction) => void;
   onOpenNewTransaction: () => void;
   onOpenImport?: () => void;
 }
@@ -39,6 +41,7 @@ export function TransactionsView({
   hideBalances,
   onTogglePaid,
   onDeleteTransaction,
+  onEditTransaction,
   onOpenNewTransaction,
   onOpenImport,
 }: TransactionsViewProps) {
@@ -350,6 +353,18 @@ export function TransactionsView({
                           </>
                         )}
                       </button>
+
+                      {onEditTransaction && (
+                        <button
+                          type="button"
+                          onClick={() => onEditTransaction(tx)}
+                          aria-label={`Editar ${tx.description}`}
+                          title="Editar lançamento"
+                          className="rounded-lg p-1.5 text-[#737a72] transition-colors hover:bg-[#2f6bff]/15 hover:text-[#60a5fa]"
+                        >
+                          <Pencil className="h-4 w-4" />
+                        </button>
+                      )}
 
                       <button
                         type="button"

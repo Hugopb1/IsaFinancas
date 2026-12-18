@@ -12,6 +12,7 @@ import type {
 import {
   computeMonthSummary,
   createTransactionsFromInput,
+  getCardInvoiceMonth,
   type CreateTransactionInput,
 } from '@/lib/finance-utils';
 import {
@@ -407,6 +408,81 @@ export function useFinanceStore() {
     });
   }, []);
 
+  const updateTransaction = useCallback(
+    (transactionId: string, input: CreateTransactionInput) => {
+      setState((prev) => {
+        const oldTx = prev.transactions.find((t) => t.id === transactionId);
+        if (!oldTx) return prev;
+
+        let nextAccounts = oldTx.paid
+          ? applyAccountDelta(prev.accounts, oldTx, -1)
+          : prev.accounts;
+
+        const isCredit = input.paymentMethod === 'credit' && input.type === 'expense';
+        const card =
+          isCredit && input.creditCardId
+            ? prev.creditCards.find((c) => c.id === input.creditCardId)
+            : undefined;
+
+        const competenceMonth =
+          input.competenceMonthOverride ||
+          (card
+            ? getCardInvoiceMonth(input.dateISO, card.closingDay)
+            : input.dateISO.slice(0, 7));
+
+        const oldSplitsById = new Map((oldTx.splits ?? []).map((s) => [s.id, s]));
+        const cleanedSplits = (input.splits ?? [])
+          .map((s) => {
+            const existing = s.id ? oldSplitsById.get(s.id) : undefined;
+            return {
+              id: existing?.id ?? generateLocalId('spl'),
+              personName: s.personName.trim(),
+              amountCents: Math.round(s.amountCents),
+              paid:
+                s.paid !== undefined
+                  ? Boolean(s.paid)
+                  : (existing?.paid ?? false),
+            };
+          })
+          .filter((s) => s.personName.length > 0 && s.amountCents > 0);
+
+        const updatedTx: Transaction = {
+          ...oldTx,
+          id: oldTx.id,
+          createdAt: oldTx.createdAt,
+          type: input.type,
+          description: input.description.trim(),
+          amountCents: Math.round(input.amountCents),
+          dateISO: input.dateISO,
+          competenceMonth,
+          categoryId: input.categoryId,
+          paymentMethod: input.paymentMethod,
+          accountId: isCredit ? undefined : input.accountId || undefined,
+          creditCardId: isCredit ? input.creditCardId || undefined : undefined,
+          paid: input.paid ?? (isCredit ? false : oldTx.paid),
+          splits: cleanedSplits.length > 0 ? cleanedSplits : undefined,
+          notes:
+            input.notes !== undefined
+              ? input.notes.trim() || undefined
+              : oldTx.notes,
+        };
+
+        if (updatedTx.paid) {
+          nextAccounts = applyAccountDelta(nextAccounts, updatedTx, 1);
+        }
+
+        return {
+          ...prev,
+          accounts: nextAccounts,
+          transactions: prev.transactions.map((t) =>
+            t.id === transactionId ? updatedTx : t
+          ),
+        };
+      });
+    },
+    []
+  );
+
   const togglePaid = useCallback((transactionId: string) => {
     setState((prev) => {
       const target = prev.transactions.find((t) => t.id === transactionId);
@@ -628,6 +704,7 @@ export function useFinanceStore() {
     supabaseConfigured,
     addTransaction,
     addTransactionsBatch,
+    updateTransaction,
     togglePaid,
     deleteTransaction,
     toggleSplitPaid,
