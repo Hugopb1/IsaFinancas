@@ -71,6 +71,8 @@ export function useFinanceStore() {
   const supabaseConfigured = isSupabaseConfigured();
   const skipNextCloudSyncRef = useRef(false);
   const pendingCloudWriteRef = useRef(false);
+  const cloudLoadedForUserIdRef = useRef<string | null>(null);
+  const writeSequenceRef = useRef(0);
 
   const formatSyncError = useCallback((err: { code?: string; message?: string } | null): string => {
     if (!err) return 'Erro desconhecido ao sincronizar.';
@@ -153,6 +155,7 @@ export function useFinanceStore() {
         }
 
         if (data?.state) {
+          cloudLoadedForUserIdRef.current = user.id;
           skipNextCloudSyncRef.current = true;
           setState(data.state as FinanceState);
           setSyncStatus('synced');
@@ -165,6 +168,7 @@ export function useFinanceStore() {
             user.email?.split('@')[0] ||
             'Usuário';
           const freshState = createFreshUserState(displayName);
+          cloudLoadedForUserIdRef.current = user.id;
           skipNextCloudSyncRef.current = true;
           setState(freshState);
 
@@ -201,19 +205,26 @@ export function useFinanceStore() {
       const user = data.user ?? null;
       setAuthUser(user);
       if (user) {
-        loadCloudState(user);
+        if (cloudLoadedForUserIdRef.current !== user.id) {
+          void loadCloudState(user);
+        }
       } else {
+        cloudLoadedForUserIdRef.current = null;
         setSyncStatus('local');
       }
     });
 
-    const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
       if (!active) return;
+      if (event === 'TOKEN_REFRESHED') return;
       const user = session?.user ?? null;
       setAuthUser(user);
       if (user) {
-        loadCloudState(user);
+        if (cloudLoadedForUserIdRef.current !== user.id) {
+          void loadCloudState(user);
+        }
       } else {
+        cloudLoadedForUserIdRef.current = null;
         setSyncStatus('local');
       }
     });
@@ -224,9 +235,10 @@ export function useFinanceStore() {
     };
   }, [hydrated, supabaseConfigured, formatSyncError]);
 
-  // Sincronização automática com Supabase quando logado
+  // Sincronização imediata com Supabase quando logado (somente após carregar a nuvem)
   useEffect(() => {
     if (!hydrated || !supabaseConfigured || !authUser) return;
+    if (cloudLoadedForUserIdRef.current !== authUser.id) return;
 
     if (skipNextCloudSyncRef.current) {
       skipNextCloudSyncRef.current = false;
@@ -236,8 +248,10 @@ export function useFinanceStore() {
     const supabase = createSupabaseBrowserClient();
     if (!supabase) return;
 
+    const currentWriteId = ++writeSequenceRef.current;
     pendingCloudWriteRef.current = true;
-    const timer = window.setTimeout(async () => {
+
+    const persistToCloud = async () => {
       setSyncStatus('syncing');
       setSyncError(null);
       try {
@@ -251,6 +265,7 @@ export function useFinanceStore() {
             },
             { onConflict: 'user_id' }
           );
+        if (writeSequenceRef.current !== currentWriteId) return;
         if (error) {
           setSyncStatus('error');
           setSyncError(formatSyncError(error));
@@ -259,17 +274,17 @@ export function useFinanceStore() {
           setSyncError(null);
         }
       } catch {
+        if (writeSequenceRef.current !== currentWriteId) return;
         setSyncStatus('error');
         setSyncError('Falha de conexão com o Supabase.');
       } finally {
-        pendingCloudWriteRef.current = false;
+        if (writeSequenceRef.current === currentWriteId) {
+          pendingCloudWriteRef.current = false;
+        }
       }
-    }, 650);
-
-    return () => {
-      window.clearTimeout(timer);
-      pendingCloudWriteRef.current = false;
     };
+
+    void persistToCloud();
   }, [state, hydrated, supabaseConfigured, authUser, formatSyncError]);
 
   const syncNow = useCallback(async () => {
@@ -590,6 +605,7 @@ export function useFinanceStore() {
     const supabase = createSupabaseBrowserClient();
     if (!supabase) return;
     await supabase.auth.signOut();
+    cloudLoadedForUserIdRef.current = null;
     setAuthUser(null);
     setSyncStatus('local');
     setState(createFreshUserState('Você'));
