@@ -87,7 +87,7 @@ function slugifyFileName(text: string): string {
 }
 
 function downloadCsvFile(rows: SplitItemView[], filename: string) {
-  const header = 'Pessoa;Data;DescriÃ§Ã£o;Valor (R$);Status';
+  const header = 'Pessoa;Data;Descrição;Valor (R$);Status';
   const lines = rows.map((item) => {
     const desc = item.installmentLabel
       ? `${item.description} (${item.installmentLabel})`
@@ -124,12 +124,12 @@ function buildWhatsAppMessage(
   const totalCents = targetItems.reduce((sum, i) => sum + i.amountCents, 0);
 
   const lines = [
-    `Oi ${person.displayName}! Tudo bem? ðŸ˜Š`,
+    `Oi ${person.displayName}! Tudo bem? 😊`,
     `Segue o resumo dos gastos divididos (${periodLabel}):`,
     '',
     ...targetItems.map((item) => {
       const parc = item.installmentLabel ? ` (${item.installmentLabel})` : '';
-      return `â€¢ ${formatDayMonth(item.dateISO)} â€” ${item.description}${parc}: ${formatBRL(item.amountCents)}`;
+      return `• ${formatDayMonth(item.dateISO)} — ${item.description}${parc}: ${formatBRL(item.amountCents)}`;
     }),
     '',
     `*Total: ${formatBRL(totalCents)}*`,
@@ -158,7 +158,7 @@ export function SplitsView({
   const [statusFilter, setStatusFilter] = useState<'pending' | 'all'>('pending');
 
   const maskValue = (cents: number) =>
-    hideBalances ? 'R$ â€¢â€¢â€¢â€¢â€¢â€¢' : formatBRL(cents);
+    hideBalances ? 'R$ ••••••' : formatBRL(cents);
 
   const { allGroups, visibleGroups, totalPendingCents, totalSplitsInApp } =
     useMemo(() => {
@@ -288,14 +288,14 @@ export function SplitsView({
 
   return (
     <div className="space-y-6">
-      {/* CabeÃ§alho e filtros */}
+      {/* Cabeçalho e filtros */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-[#f3f4f2]">
-            CobranÃ§as
+            Cobranças
           </h1>
           <p className="mt-0.5 text-sm text-[#737a72]">
-            Gastos divididos por pessoa â€” cobre no WhatsApp ou exporte em CSV
+            Gastos divididos por pessoa — cobre no WhatsApp ou exporte em CSV
           </p>
         </div>
 
@@ -304,7 +304,7 @@ export function SplitsView({
             <button
               type="button"
               onClick={() => onChangeMonth(shiftMonth(selectedMonth, -1))}
-              aria-label="MÃªs anterior"
+              aria-label="Mês anterior"
               className="flex h-8 w-8 items-center justify-center rounded-full text-[#9ca39b] transition-colors hover:bg-[#222421] hover:text-[#f3f4f2]"
             >
               <ChevronLeft className="h-4 w-4" />
@@ -315,7 +315,7 @@ export function SplitsView({
             <button
               type="button"
               onClick={() => onChangeMonth(shiftMonth(selectedMonth, 1))}
-              aria-label="PrÃ³ximo mÃªs"
+              aria-label="Próximo mês"
               className="flex h-8 w-8 items-center justify-center rounded-full text-[#9ca39b] transition-colors hover:bg-[#222421] hover:text-[#f3f4f2]"
             >
               <ChevronRight className="h-4 w-4" />
@@ -336,7 +336,7 @@ export function SplitsView({
                 : 'text-[#9ca39b] hover:text-[#f3f4f2]'
             }`}
           >
-            MÃªs selecionado
+            Mês selecionado
           </button>
           <button
             type="button"
@@ -361,7 +361,7 @@ export function SplitsView({
                 : 'text-[#9ca39b] hover:text-[#f3f4f2]'
             }`}
           >
-            SÃ³ pendentes
+            Só pendentes
           </button>
           <button
             type="button"
@@ -384,14 +384,14 @@ export function SplitsView({
         <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#737a72]">
-              Total a receber â€¢ {periodLabel}
+              Total a receber • {periodLabel}
             </p>
             <p className="mt-1.5 text-3xl font-bold tracking-tight text-[#60a5fa] sm:text-4xl">
               {maskValue(totalPendingCents)}
             </p>
             <p className="mt-1 text-xs text-[#737a72]">
               {allGroups.filter((g) => g.pendingCount > 0).length} pessoa(s) com
-              pendÃªncias
+              pendências
             </p>
           </div>
 
@@ -424,8 +424,8 @@ export function SplitsView({
                 Tudo recebido por aqui!
               </h2>
               <p className="mx-auto mt-1.5 max-w-sm text-xs leading-relaxed text-[#737a72]">
-                NÃ£o hÃ¡ cobranÃ§as pendentes em {periodLabel}. VocÃª pode alterar o
-                filtro para ver os itens jÃ¡ recebidos.
+                Não há cobranças pendentes em {periodLabel}. Você pode alterar o
+                filtro para ver os itens já recebidos.
               </p>
               <button
                 type="button"
@@ -443,7 +443,7 @@ export function SplitsView({
                   : 'Nenhum gasto dividido ainda'}
               </h2>
               <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-[#737a72]">
-                Ao registrar uma nova despesa, marque a opÃ§Ã£o{' '}
+                Ao registrar uma nova despesa, marque a opção{' '}
                 <strong className="text-[#f3f4f2]">
                   &ldquo;Dividir este gasto com outras pessoas&rdquo;
                 </strong>{' '}
@@ -457,7 +457,7 @@ export function SplitsView({
                   className="inline-flex items-center gap-1.5 rounded-xl bg-[#2f6bff] px-4 py-2.5 text-xs font-bold text-[#111210] transition-colors hover:bg-[#2457d6]"
                 >
                   <Plus className="h-4 w-4" />
-                  <span>LanÃ§ar gasto dividido</span>
+                  <span>Lançar gasto dividido</span>
                 </button>
                 {totalSplitsInApp > 0 && periodFilter === 'month' && (
                   <button
@@ -561,7 +561,7 @@ export function SplitsView({
                               )}
                             </p>
                             <p className="text-[11px] text-[#737a72]">
-                              {formatDayMonth(item.dateISO)} â€¢{' '}
+                              {formatDayMonth(item.dateISO)} •{' '}
                               {item.paid ? 'Recebido' : 'Pendente'}
                             </p>
                           </div>
@@ -580,7 +580,7 @@ export function SplitsView({
                 </ul>
               </div>
 
-              {/* AÃ§Ãµes do card */}
+              {/* Ações do card */}
               <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[#262825] pt-4">
                 <button
                   type="button"

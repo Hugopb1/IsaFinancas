@@ -30,7 +30,7 @@ const PROVIDER_LABELS: Record<AIProviderId, string> = {
   gemini: 'Gemini',
   groq: 'Groq',
   openrouter: 'OpenRouter',
-  local: 'AnÃ¡lise Local',
+  local: 'Análise Local',
 };
 
 export function AiAssistantModal({
@@ -62,7 +62,7 @@ export function AiAssistantModal({
         const errBody = (await response.json().catch(() => ({}))) as {
           error?: string;
         };
-        throw new Error(errBody.error ?? 'Erro ao gerar anÃ¡lise financeira.');
+        throw new Error(errBody.error ?? 'Erro ao gerar análise financeira.');
       }
 
       const data =
@@ -109,7 +109,7 @@ export function AiAssistantModal({
                 Consultor Financeiro IA
               </h2>
               <p className="text-xs text-[#737a72]">
-                DiagnÃ³stico de {formatMonthLabel(selectedMonth)}
+                Diagnóstico de {formatMonthLabel(selectedMonth)}
               </p>
             </div>
           </div>
@@ -202,7 +202,7 @@ export function AiAssistantModal({
                 <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4">
                   <h3 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-amber-300">
                     <AlertTriangle className="h-4 w-4" />
-                    <span>Pontos de atenÃ§Ã£o</span>
+                    <span>Pontos de atenção</span>
                   </h3>
                   <ul className="mt-2.5 space-y-1.5 text-sm text-[#f3f4f2]">
                     {analysis.warnings.map((item, idx) => (
@@ -215,12 +215,12 @@ export function AiAssistantModal({
                 </div>
               )}
 
-              {/* RecomendaÃ§Ãµes */}
+              {/* Recomendações */}
               {analysis.recommendations.length > 0 && (
                 <div className="rounded-2xl border border-[#2a2c29] bg-[#222421] p-4">
                   <h3 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-[#60a5fa]">
                     <Lightbulb className="h-4 w-4" />
-                    <span>RecomendaÃ§Ãµes prÃ¡ticas</span>
+                    <span>Recomendações práticas</span>
                   </h3>
                   <ul className="mt-2.5 space-y-1.5 text-sm text-[#f3f4f2]">
                     {analysis.recommendations.map((item, idx) => (
@@ -240,7 +240,7 @@ export function AiAssistantModal({
                   className="inline-flex items-center gap-1.5 rounded-xl border border-[#2a2c29] bg-[#222421] px-3.5 py-2 text-xs font-semibold text-[#9ca39b] transition-colors hover:text-[#f3f4f2]"
                 >
                   <RefreshCw className="h-3.5 w-3.5" />
-                  <span>Atualizar anÃ¡lise</span>
+                  <span>Atualizar análise</span>
                 </button>
                 <button
                   type="button"

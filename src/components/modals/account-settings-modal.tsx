@@ -110,7 +110,7 @@ export function AccountSettingsModal({
         setAuthError(res.error);
       } else if (authMode === 'signup') {
         setAuthMessage(
-          'Conta criada! Se a confirmaÃ§Ã£o por e-mail estiver ativa no Supabase, verifique sua caixa de entrada.'
+          'Conta criada! Se a confirmação por e-mail estiver ativa no Supabase, verifique sua caixa de entrada.'
         );
       }
     } finally {
@@ -145,10 +145,10 @@ export function AccountSettingsModal({
         <div className="flex items-center justify-between border-b border-[#2a2c29] pb-3.5">
           <div>
             <h2 className="text-lg font-bold text-[#f3f4f2]">
-              Conta e configuraÃ§Ãµes
+              Conta e configurações
             </h2>
             <p className="text-xs text-[#737a72]">
-              SincronizaÃ§Ã£o na nuvem, instalaÃ§Ã£o PWA e chaves de IA.
+              Sincronização na nuvem, instalação PWA e chaves de IA.
             </p>
           </div>
           <button
@@ -162,13 +162,13 @@ export function AccountSettingsModal({
         </div>
 
         <div className="mt-5 space-y-6">
-          {/* SeÃ§Ã£o Conta / Supabase */}
+          {/* Seção Conta / Supabase */}
           <section className="rounded-2xl border border-[#2a2c29] bg-[#222421]/60 p-4">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Cloud className="h-4 w-4 text-[#60a5fa]" />
                 <h3 className="text-sm font-bold text-[#f3f4f2]">
-                  SincronizaÃ§Ã£o na nuvem (Supabase)
+                  Sincronização na nuvem (Supabase)
                 </h3>
               </div>
               <Link
@@ -176,14 +176,14 @@ export function AccountSettingsModal({
                 onClick={onClose}
                 className="text-xs font-semibold text-[#60a5fa] hover:underline"
               >
-                Abrir pÃ¡gina de Login
+                Abrir página de Login
               </Link>
             </div>
 
             {!supabaseConfigured ? (
               <p className="mt-2 text-xs leading-relaxed text-[#9ca39b]">
-                VocÃª estÃ¡ no <strong className="text-[#f3f4f2]">modo local/demonstraÃ§Ã£o</strong>. Seus dados
-                estÃ£o salvos no navegador. Para ativar login e backup na nuvem,
+                Você está no <strong className="text-[#f3f4f2]">modo local/demonstração</strong>. Seus dados
+                estão salvos no navegador. Para ativar login e backup na nuvem,
                 configure{' '}
                 <code className="rounded bg-[#1a1b19] px-1 py-0.5 text-[11px] text-[#60a5fa]">
                   NEXT_PUBLIC_SUPABASE_URL
@@ -300,7 +300,7 @@ export function AccountSettingsModal({
                   minLength={6}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Senha (mÃ­n. 6 caracteres)"
+                  placeholder="Senha (mín. 6 caracteres)"
                   className="w-full rounded-xl border border-[#2a2c29] bg-[#1a1b19] px-3 py-2 text-sm text-[#f3f4f2] placeholder:text-[#737a72] focus:border-[#2f6bff] focus:outline-none"
                 />
 
@@ -328,7 +328,7 @@ export function AccountSettingsModal({
             )}
           </section>
 
-          {/* SeÃ§Ã£o Chaves de IA */}
+          {/* Seção Chaves de IA */}
           <section className="rounded-2xl border border-[#2a2c29] bg-[#222421]/40 p-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
@@ -339,11 +339,11 @@ export function AccountSettingsModal({
               </div>
               <span className="inline-flex items-center gap-1 text-[11px] text-[#737a72]">
                 <ShieldCheck className="h-3.5 w-3.5 text-[#60a5fa]" />
-                Salvas sÃ³ no navegador
+                Salvas só no navegador
               </span>
             </div>
             <p className="mt-1.5 text-xs text-[#9ca39b]">
-              O app jÃ¡ possui fallback local gratuito. Se quiser usar modelos
+              O app já possui fallback local gratuito. Se quiser usar modelos
               em nuvem gratuitos, cole suas chaves abaixo:
             </p>
 
@@ -385,7 +385,7 @@ export function AccountSettingsModal({
             </form>
           </section>
 
-          {/* AÃ§Ãµes PWA & Reset */}
+          {/* Ações PWA & Reset */}
           <section className="flex flex-wrap items-center justify-between gap-3 border-t border-[#2a2c29] pt-4">
             {installPrompt && !pwaInstalled ? (
               <button

@@ -3,15 +3,15 @@ import './globals.css';
 import { PwaRegister } from '@/components/pwa-register';
 
 export const metadata: Metadata = {
-  title: 'Isabelle FinanÃ§as | Controle Pessoal',
+  title: 'Isabelle Finanças | Controle Pessoal',
   description:
-    'Controle financeiro pessoal estilo Organizze com cartÃµes, metas, grÃ¡ficos e Agente de IA.',
-  applicationName: 'Isabelle FinanÃ§as',
+    'Controle financeiro pessoal estilo Organizze com cartões, metas, gráficos e Agente de IA.',
+  applicationName: 'Isabelle Finanças',
   manifest: '/manifest.webmanifest',
   appleWebApp: {
     capable: true,
     statusBarStyle: 'black-translucent',
-    title: 'Isabelle FinanÃ§as',
+    title: 'Isabelle Finanças',
   },
   icons: {
     icon: [

@@ -150,7 +150,7 @@ export function NewTransactionModal({
   const handleParseWithAI = async (overrideText?: string) => {
     const text = (overrideText ?? aiPrompt).trim();
     if (text.length < 2) {
-      setAiError('Digite ou fale uma frase como: "Gastei 120 no mercado em 2x no cartÃ£o".');
+      setAiError('Digite ou fale uma frase como: "Gastei 120 no mercado em 2x no cartão".');
       return;
     }
 
@@ -171,7 +171,7 @@ export function NewTransactionModal({
         const errData = (await response.json().catch(() => ({}))) as {
           error?: string;
         };
-        throw new Error(errData.error ?? 'NÃ£o foi possÃ­vel interpretar o texto.');
+        throw new Error(errData.error ?? 'Não foi possível interpretar o texto.');
       }
 
       const result =
@@ -194,7 +194,7 @@ export function NewTransactionModal({
         setCategoryId(matchedCat.id);
       }
 
-      // Tenta selecionar cartÃ£o mencionado no prompt
+      // Tenta selecionar cartão mencionado no prompt
       if (parsed.paymentMethod === 'credit' && state.creditCards.length > 0) {
         const lower = text.toLowerCase();
         const matchedCard = state.creditCards.find((card) =>
@@ -230,7 +230,7 @@ export function NewTransactionModal({
 
     if (!SpeechRecognitionCtor) {
       setAiError(
-        'Seu navegador nÃ£o suporta comando de voz direto. Use o Chrome/Edge ou o microfone do teclado do celular.'
+        'Seu navegador não suporta comando de voz direto. Use o Chrome/Edge ou o microfone do teclado do celular.'
       );
       return;
     }
@@ -254,9 +254,9 @@ export function NewTransactionModal({
     recognition.onerror = (event) => {
       setIsListening(false);
       if (event.error === 'not-allowed') {
-        setAiError('PermissÃ£o do microfone negada. Libere o microfone no navegador e tente novamente.');
+        setAiError('Permissão do microfone negada. Libere o microfone no navegador e tente novamente.');
       } else if (event.error !== 'aborted' && event.error !== 'no-speech') {
-        setAiError('NÃ£o consegui ouvir o Ã¡udio. Tente novamente.');
+        setAiError('Não consegui ouvir o áudio. Tente novamente.');
       }
     };
 
@@ -274,7 +274,7 @@ export function NewTransactionModal({
       recognition.start();
     } catch {
       setIsListening(false);
-      setAiError('NÃ£o foi possÃ­vel iniciar o microfone.');
+      setAiError('Não foi possível iniciar o microfone.');
     }
   };
 
@@ -375,7 +375,7 @@ export function NewTransactionModal({
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 p-0 backdrop-blur-xs sm:items-center sm:p-4">
       <div className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-t-3xl border border-[#2a2c29] bg-[#1a1b19] p-5 text-[#f3f4f2] shadow-2xl sm:rounded-2xl sm:p-6">
         <div className="flex items-center justify-between border-b border-[#2a2c29] pb-3.5">
-          <h2 className="text-lg font-bold text-[#f3f4f2]">Novo lanÃ§amento</h2>
+          <h2 className="text-lg font-bold text-[#f3f4f2]">Novo lançamento</h2>
           <button
             type="button"
             onClick={onClose}
@@ -417,7 +417,7 @@ export function NewTransactionModal({
               placeholder={
                 isListening
                   ? 'Ouvindo... fale seu gasto agora'
-                  : 'Ex: "Gastei 120 no mercado em 2x no cartÃ£o"'
+                  : 'Ex: "Gastei 120 no mercado em 2x no cartão"'
               }
               className="flex-1 rounded-xl border border-[#2a2c29] bg-[#222421] px-3 py-2 text-sm text-[#f3f4f2] placeholder:text-[#737a72] focus:border-[#2f6bff] focus:outline-none"
             />
@@ -426,7 +426,7 @@ export function NewTransactionModal({
                 type="button"
                 onClick={toggleVoiceInput}
                 disabled={aiLoading}
-                aria-label={isListening ? 'Parar gravaÃ§Ã£o de voz' : 'LanÃ§ar por comando de voz'}
+                aria-label={isListening ? 'Parar gravação de voz' : 'Lançar por comando de voz'}
                 className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors sm:flex-none ${
                   isListening
                     ? 'animate-pulse bg-[#e05260] text-white hover:bg-[#c9414f]'
@@ -470,7 +470,7 @@ export function NewTransactionModal({
           )}
         </div>
 
-        {/* FormulÃ¡rio manual */}
+        {/* Formulário manual */}
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
           {/* Tipo */}
           <div className="grid grid-cols-2 gap-2 rounded-xl border border-[#2a2c29] bg-[#222421] p-1">
@@ -532,7 +532,7 @@ export function NewTransactionModal({
 
           <div>
             <label className="mb-1 block text-xs font-semibold text-[#9ca39b]">
-              DescriÃ§Ã£o
+              Descrição
             </label>
             <input
               type="text"
@@ -574,12 +574,12 @@ export function NewTransactionModal({
                 className="w-full rounded-xl border border-[#2a2c29] bg-[#222421] px-3 py-2 text-sm text-[#f3f4f2] focus:border-[#2f6bff] focus:outline-none"
               >
                 <option value="pix">Pix</option>
-                <option value="debit">DÃ©bito</option>
+                <option value="debit">Débito</option>
                 {type === 'expense' && (
-                  <option value="credit">CartÃ£o de crÃ©dito</option>
+                  <option value="credit">Cartão de crédito</option>
                 )}
                 <option value="cash">Dinheiro</option>
-                <option value="transfer">TransferÃªncia</option>
+                <option value="transfer">Transferência</option>
               </select>
             </div>
           </div>
@@ -588,7 +588,7 @@ export function NewTransactionModal({
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
                 <label className="mb-1 block text-xs font-semibold text-[#9ca39b]">
-                  CartÃ£o de crÃ©dito
+                  Cartão de crédito
                 </label>
                 <select
                   value={creditCardId}
@@ -646,12 +646,12 @@ export function NewTransactionModal({
                   onChange={(e) => setPaid(e.target.checked)}
                   className="h-4 w-4 accent-[#2f6bff]"
                 />
-                <span>{type === 'income' ? 'JÃ¡ recebido' : 'JÃ¡ pago'}</span>
+                <span>{type === 'income' ? 'Já recebido' : 'Já pago'}</span>
               </label>
             </div>
           )}
 
-          {/* SeÃ§Ã£o recolhÃ­vel: Dividir gasto com outras pessoas */}
+          {/* Seção recolhível: Dividir gasto com outras pessoas */}
           {type === 'expense' && (
             <div className="rounded-2xl border border-[#2a2c29] bg-[#161715] p-3.5">
               <div className="flex items-center justify-between gap-3">
@@ -697,7 +697,7 @@ export function NewTransactionModal({
                           onChange={(e) =>
                             handleUpdateSplitRow(row.id, 'personName', e.target.value)
                           }
-                          placeholder={`Pessoa ${index + 1} (ex: Tia, MÃ£e)`}
+                          placeholder={`Pessoa ${index + 1} (ex: Tia, Mãe)`}
                           className="min-w-0 flex-1 rounded-xl border border-[#2a2c29] bg-[#222421] px-3 py-2 text-xs text-[#f3f4f2] placeholder:text-[#737a72] focus:border-[#2f6bff] focus:outline-none"
                         />
                         <input
@@ -745,7 +745,7 @@ export function NewTransactionModal({
                         <strong className="text-[#60a5fa]">
                           {formatBRL(totalSplitsCents)}
                         </strong>{' '}
-                        â€¢ Sua parte:{' '}
+                        • Sua parte:{' '}
                         <strong className="text-[#f3f4f2]">
                           {formatBRL(myShareCents)}
                         </strong>
@@ -773,7 +773,7 @@ export function NewTransactionModal({
                   : 'bg-[#2f6bff] text-[#111210] hover:bg-[#2457d6]'
               }`}
             >
-              Salvar lanÃ§amento
+              Salvar lançamento
             </button>
           </div>
         </form>

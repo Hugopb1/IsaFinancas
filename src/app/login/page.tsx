@@ -50,7 +50,7 @@ export default function LoginPage() {
     const supabase = createSupabaseBrowserClient();
     if (!supabase) {
       setError(
-        'O Supabase ainda nÃ£o foi configurado neste ambiente. Use o Modo DemonstraÃ§Ã£o para testar localmente.'
+        'O Supabase ainda não foi configurado neste ambiente. Use o Modo Demonstração para testar localmente.'
       );
       return;
     }
@@ -98,7 +98,7 @@ export default function LoginPage() {
     if (!supabase) return;
     await supabase.auth.signOut();
     setLoggedEmail(null);
-    setMessage('VocÃª saiu da conta.');
+    setMessage('Você saiu da conta.');
   };
 
   return (
@@ -111,7 +111,7 @@ export default function LoginPage() {
             </div>
             <div>
               <p className="text-[16px] font-bold leading-tight text-[#f3f4f2]">
-                Isabelle FinanÃ§as
+                Isabelle Finanças
               </p>
               <p className="text-[10px] font-bold tracking-wider text-[#9ca39b]">
                 CONTROLE PESSOAL
@@ -135,7 +135,7 @@ export default function LoginPage() {
                 <CheckCircle2 className="h-5 w-5 shrink-0 text-[#60a5fa]" />
                 <div>
                   <p className="text-[13px] font-bold text-[#f3f4f2]">
-                    SessÃ£o ativa e isolada
+                    Sessão ativa e isolada
                   </p>
                   <p className="text-[12px] text-[#9ca39b]">{loggedEmail}</p>
                 </div>
@@ -164,7 +164,7 @@ export default function LoginPage() {
                   {mode === 'login' ? 'Entrar na sua conta' : 'Criar conta gratuita'}
                 </h1>
                 <p className="mt-1 text-[13px] text-[#9ca39b]">
-                  Cada pessoa tem seu prÃ³prio espaÃ§o financeiro privado e sincronizado
+                  Cada pessoa tem seu próprio espaço financeiro privado e sincronizado
                   entre celular e computador.
                 </p>
               </div>
@@ -204,9 +204,9 @@ export default function LoginPage() {
 
               {!supabaseConfigured && (
                 <div className="mb-4 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-[12px] text-amber-200">
-                  <p className="font-semibold text-amber-300">Ambiente em Modo DemonstraÃ§Ã£o</p>
+                  <p className="font-semibold text-amber-300">Ambiente em Modo Demonstração</p>
                   <p className="mt-0.5 text-amber-200/80">
-                    Para liberar logins isolados entre famÃ­lia e amigos, configure{' '}
+                    Para liberar logins isolados entre família e amigos, configure{' '}
                     <code className="font-mono text-amber-300">NEXT_PUBLIC_SUPABASE_URL</code> e{' '}
                     <code className="font-mono text-amber-300">NEXT_PUBLIC_SUPABASE_ANON_KEY</code> na
                     Vercel (ou no <code className="font-mono text-amber-300">.env.local</code>).
@@ -263,7 +263,7 @@ export default function LoginPage() {
                       minLength={6}
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      placeholder="MÃ­nimo 6 caracteres"
+                      placeholder="Mínimo 6 caracteres"
                       className="w-full rounded-xl border border-[#2a2c29] bg-[#222421] py-2.5 pr-3 pl-9 text-[13px] text-[#f3f4f2] placeholder:text-[#737a72] outline-none focus:border-[#2f6bff]"
                     />
                   </div>
@@ -289,7 +289,7 @@ export default function LoginPage() {
                   {loading
                     ? 'Aguarde...'
                     : mode === 'login'
-                      ? 'Entrar no meu espaÃ§o'
+                      ? 'Entrar no meu espaço'
                       : 'Criar minha conta'}
                 </button>
               </form>
@@ -297,7 +297,7 @@ export default function LoginPage() {
               <div className="mt-5 flex items-center gap-2 border-t border-[#2a2c29] pt-4 text-[11px] text-[#737a72]">
                 <ShieldCheck className="h-4 w-4 shrink-0 text-[#60a5fa]" />
                 <span>
-                  Dados protegidos com isolamento por usuÃ¡rio (Row Level Security).
+                  Dados protegidos com isolamento por usuário (Row Level Security).
                 </span>
               </div>
 
@@ -305,7 +305,7 @@ export default function LoginPage() {
                 href="/"
                 className="mt-3 flex w-full items-center justify-center rounded-xl border border-[#2f6bff]/50 py-2 text-[12px] font-semibold text-[#60a5fa] transition-colors hover:bg-[#2f6bff]/10"
               >
-                Testar agora em Modo DemonstraÃ§Ã£o
+                Testar agora em Modo Demonstração
               </Link>
             </>
           )}

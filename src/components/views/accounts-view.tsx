@@ -29,7 +29,7 @@ interface AccountsViewProps {
 
 const ACCOUNT_TYPE_LABELS: Record<Account['type'], string> = {
   checking: 'Conta corrente',
-  savings: 'PoupanÃ§a',
+  savings: 'Poupança',
   wallet: 'Carteira',
   investment: 'Investimentos',
 };
@@ -61,7 +61,7 @@ export function AccountsView({
   const [cardColor, setCardColor] = useState('#820AD1');
 
   const maskValue = (cents: number) =>
-    hideBalances ? 'R$ â€¢â€¢â€¢â€¢â€¢â€¢' : formatBRL(cents);
+    hideBalances ? 'R$ ••••••' : formatBRL(cents);
 
   const handleCreateAccount = (e: React.FormEvent) => {
     e.preventDefault();
@@ -99,14 +99,14 @@ export function AccountsView({
 
   return (
     <div className="space-y-8">
-      {/* CabeÃ§alho */}
+      {/* Cabeçalho */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-[#f3f4f2]">
-            Contas e cartÃµes
+            Contas e cartões
           </h1>
           <p className="text-sm text-[#9ca39b]">
-            Saldos bancÃ¡rios e faturas referentes a {formatMonthLabel(selectedMonth)}.
+            Saldos bancários e faturas referentes a {formatMonthLabel(selectedMonth)}.
           </p>
         </div>
 
@@ -122,12 +122,12 @@ export function AccountsView({
         )}
       </div>
 
-      {/* SeÃ§Ã£o Contas */}
+      {/* Seção Contas */}
       <section className="space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Landmark className="h-5 w-5 text-[#60a5fa]" />
-            <h2 className="text-lg font-bold text-[#f3f4f2]">Contas bancÃ¡rias</h2>
+            <h2 className="text-lg font-bold text-[#f3f4f2]">Contas bancárias</h2>
           </div>
           <button
             type="button"
@@ -172,7 +172,7 @@ export function AccountsView({
               </div>
               <div>
                 <label className="mb-1 block text-xs font-semibold text-[#9ca39b]">
-                  InstituiÃ§Ã£o
+                  Instituição
                 </label>
                 <input
                   type="text"
@@ -192,7 +192,7 @@ export function AccountsView({
                   className="w-full rounded-xl border border-[#2a2c29] bg-[#222421] px-3 py-2 text-sm text-[#f3f4f2] focus:border-[#2f6bff] focus:outline-none"
                 >
                   <option value="checking">Conta corrente</option>
-                  <option value="savings">PoupanÃ§a</option>
+                  <option value="savings">Poupança</option>
                   <option value="wallet">Carteira</option>
                   <option value="investment">Investimentos</option>
                 </select>
@@ -260,7 +260,7 @@ export function AccountsView({
                   <div>
                     <p className="text-sm font-bold text-[#f3f4f2]">{acc.name}</p>
                     <p className="text-xs text-[#737a72]">
-                      {acc.institution} â€¢ {ACCOUNT_TYPE_LABELS[acc.type]}
+                      {acc.institution} • {ACCOUNT_TYPE_LABELS[acc.type]}
                     </p>
                   </div>
                 </div>
@@ -283,13 +283,13 @@ export function AccountsView({
         </div>
       </section>
 
-      {/* SeÃ§Ã£o CartÃµes de CrÃ©dito */}
+      {/* Seção Cartões de Crédito */}
       <section className="space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <CreditCardIcon className="h-5 w-5 text-[#60a5fa]" />
             <h2 className="text-lg font-bold text-[#f3f4f2]">
-              CartÃµes de crÃ©dito
+              Cartões de crédito
             </h2>
           </div>
           <button
@@ -305,7 +305,7 @@ export function AccountsView({
             ) : (
               <>
                 <Plus className="h-3.5 w-3.5" />
-                <span>Novo cartÃ£o</span>
+                <span>Novo cartão</span>
               </>
             )}
           </button>
@@ -317,12 +317,12 @@ export function AccountsView({
             className="rounded-2xl border border-[#2f6bff]/40 bg-[#1a1b19] p-5"
           >
             <h3 className="mb-4 text-sm font-bold text-[#f3f4f2]">
-              Adicionar novo cartÃ£o de crÃ©dito
+              Adicionar novo cartão de crédito
             </h3>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
               <div className="lg:col-span-2">
                 <label className="mb-1 block text-xs font-semibold text-[#9ca39b]">
-                  Nome do cartÃ£o
+                  Nome do cartão
                 </label>
                 <input
                   type="text"
@@ -414,7 +414,7 @@ export function AccountsView({
                 type="submit"
                 className="rounded-xl bg-[#2f6bff] px-4 py-2 text-xs font-bold text-[#111210] transition-colors hover:bg-[#2457d6]"
               >
-                Salvar cartÃ£o
+                Salvar cartão
               </button>
             </div>
           </form>
@@ -441,7 +441,7 @@ export function AccountsView({
                         {card.cardName}
                       </p>
                       <p className="text-xs uppercase text-[#737a72]">
-                        {card.brand} â€¢ Fecha dia {card.closingDay} â€¢ Vence dia{' '}
+                        {card.brand} • Fecha dia {card.closingDay} • Vence dia{' '}
                         {card.dueDay}
                       </p>
                     </div>
@@ -462,7 +462,7 @@ export function AccountsView({
                   </div>
                   <div className="text-right">
                     <p className="text-[11px] font-semibold uppercase tracking-wide text-[#737a72]">
-                      Limite disponÃ­vel
+                      Limite disponível
                     </p>
                     <p className="mt-0.5 text-lg font-bold text-[#60a5fa]">
                       {maskValue(card.availableLimitCents)}

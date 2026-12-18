@@ -81,7 +81,7 @@ export function TransactionsView({
   }, [state.transactions, selectedMonth, typeFilter, categoryFilter, search, categoryMap]);
 
   const maskValue = (cents: number) =>
-    hideBalances ? 'R$ â€¢â€¢â€¢â€¢â€¢â€¢' : formatBRL(cents);
+    hideBalances ? 'R$ ••••••' : formatBRL(cents);
 
   const totals = useMemo(() => {
     let income = 0;
@@ -98,14 +98,14 @@ export function TransactionsView({
 
   return (
     <div className="space-y-5">
-      {/* CabeÃ§alho */}
+      {/* Cabeçalho */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-[#f3f4f2]">
-            LanÃ§amentos
+            Lançamentos
           </h1>
           <p className="text-sm text-[#9ca39b]">
-            Fluxo de caixa, receitas, despesas e parcelas de cartÃ£o.
+            Fluxo de caixa, receitas, despesas e parcelas de cartão.
           </p>
         </div>
 
@@ -132,13 +132,13 @@ export function TransactionsView({
         </div>
       </div>
 
-      {/* Seletor de mÃªs estilo pÃ­lula central (Organizze Dark) */}
+      {/* Seletor de mês estilo pílula central (Organizze Dark) */}
       <div className="flex items-center justify-center">
         <div className="inline-flex items-center gap-2 rounded-full border border-[#2a2c29] bg-[#1a1b19] px-2 py-1.5">
           <button
             type="button"
             onClick={() => onChangeMonth(shiftMonth(selectedMonth, -1))}
-            aria-label="MÃªs anterior"
+            aria-label="Mês anterior"
             className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-medium text-[#737a72] transition-colors hover:bg-[#222421] hover:text-[#f3f4f2]"
           >
             <ChevronLeft className="h-3.5 w-3.5" />
@@ -152,7 +152,7 @@ export function TransactionsView({
           <button
             type="button"
             onClick={() => onChangeMonth(shiftMonth(selectedMonth, 1))}
-            aria-label="PrÃ³ximo mÃªs"
+            aria-label="Próximo mês"
             className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-medium text-[#737a72] transition-colors hover:bg-[#222421] hover:text-[#f3f4f2]"
           >
             <span className="hidden sm:inline">{nextMonthLabel}</span>
@@ -161,7 +161,7 @@ export function TransactionsView({
         </div>
       </div>
 
-      {/* Barra de resumo (Entradas | SaÃ­das | Saldo) */}
+      {/* Barra de resumo (Entradas | Saídas | Saldo) */}
       <div className="grid grid-cols-3 divide-x divide-[#2a2c29] rounded-2xl border border-[#2a2c29] bg-[#1a1b19] py-3.5">
         <div className="px-3 text-center sm:px-5">
           <p className="text-[11px] font-semibold uppercase tracking-wide text-[#737a72]">
@@ -173,7 +173,7 @@ export function TransactionsView({
         </div>
         <div className="px-3 text-center sm:px-5">
           <p className="text-[11px] font-semibold uppercase tracking-wide text-[#737a72]">
-            SaÃ­das
+            Saídas
           </p>
           <p className="mt-1 text-sm font-bold text-[#f06573] sm:text-base">
             {maskValue(totals.expense)}
@@ -203,7 +203,7 @@ export function TransactionsView({
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Buscar descriÃ§Ã£o ou categoria..."
+              placeholder="Buscar descrição ou categoria..."
               className="w-full rounded-xl border border-[#2a2c29] bg-[#222421] py-2 pl-9 pr-3 text-sm text-[#f3f4f2] placeholder:text-[#737a72] focus:border-[#2f6bff] focus:outline-none"
             />
           </div>
@@ -250,23 +250,23 @@ export function TransactionsView({
         </div>
 
         <div className="mt-3 flex items-center justify-between border-t border-[#2a2c29] pt-2.5 text-xs text-[#737a72]">
-          <span>{filteredTransactions.length} lanÃ§amento(s) encontrado(s)</span>
+          <span>{filteredTransactions.length} lançamento(s) encontrado(s)</span>
         </div>
       </div>
 
-      {/* Lista de lanÃ§amentos */}
+      {/* Lista de lançamentos */}
       <div className="overflow-hidden rounded-2xl border border-[#2a2c29] bg-[#1a1b19]">
         {filteredTransactions.length === 0 ? (
           <div className="px-6 py-12 text-center">
             <p className="text-sm font-medium text-[#9ca39b]">
-              Nenhum lanÃ§amento corresponde aos filtros selecionados.
+              Nenhum lançamento corresponde aos filtros selecionados.
             </p>
             <button
               type="button"
               onClick={onOpenNewTransaction}
               className="mt-3 rounded-xl border border-[#2f6bff]/70 bg-[#2f6bff]/10 px-4 py-2 text-xs font-semibold text-[#60a5fa] hover:bg-[#2f6bff]/20"
             >
-              Criar lanÃ§amento
+              Criar lançamento
             </button>
           </div>
         ) : (
@@ -279,7 +279,7 @@ export function TransactionsView({
                 : undefined;
               const isIncome = tx.type === 'income';
               const originLabel = card
-                ? `CartÃ£o ${card.name}`
+                ? `Cartão ${card.name}`
                 : acc
                   ? acc.name
                   : tx.paymentMethod.toUpperCase();
@@ -311,7 +311,7 @@ export function TransactionsView({
                         )}
                       </div>
                       <p className="text-xs text-[#737a72]">
-                        {originLabel} â€¢ {cat?.name ?? 'Outros'} â€¢{' '}
+                        {originLabel} • {cat?.name ?? 'Outros'} •{' '}
                         {tx.dateISO.split('-').reverse().join('/')}
                       </p>
                     </div>

@@ -46,14 +46,14 @@ export function ReportsView({
   const [budgetInput, setBudgetInput] = useState('');
 
   const maskValue = (cents: number) =>
-    hideBalances ? 'R$ â€¢â€¢â€¢â€¢â€¢â€¢' : formatBRL(cents);
+    hideBalances ? 'R$ ••••••' : formatBRL(cents);
 
   const categoryMap = useMemo(
     () => new Map(state.categories.map((c) => [c.id, c])),
     [state.categories]
   );
 
-  // Ãšltimos 4 meses atÃ© o mÃªs selecionado para o grÃ¡fico de barras
+  // Últimos 4 meses até o mês selecionado para o gráfico de barras
   const monthlyBarData = useMemo(() => {
     const offsets = [-3, -2, -1, 0];
     return offsets.map((delta) => {
@@ -69,7 +69,7 @@ export function ReportsView({
     });
   }, [state, selectedMonth]);
 
-  // Dados para o grÃ¡fico de rosca
+  // Dados para o gráfico de rosca
   const categoryPieData = useMemo(() => {
     const totalExpenses = monthSummary.expenseCents;
     return monthSummary.byCategory
@@ -160,14 +160,14 @@ export function ReportsView({
 
   return (
     <div className="space-y-6">
-      {/* CabeÃ§alho */}
+      {/* Cabeçalho */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-[#f3f4f2]">
-            RelatÃ³rios e limites
+            Relatórios e limites
           </h1>
           <p className="text-sm text-[#9ca39b]">
-            Despesas por categoria, limites de gastos e balanÃ§o mensal.
+            Despesas por categoria, limites de gastos e balanço mensal.
           </p>
         </div>
 
@@ -175,7 +175,7 @@ export function ReportsView({
           <button
             type="button"
             onClick={() => onChangeMonth(shiftMonth(selectedMonth, -1))}
-            aria-label="MÃªs anterior"
+            aria-label="Mês anterior"
             className="flex h-8 w-8 items-center justify-center rounded-full text-[#9ca39b] transition-colors hover:bg-[#222421] hover:text-[#f3f4f2]"
           >
             <ChevronLeft className="h-4 w-4" />
@@ -186,7 +186,7 @@ export function ReportsView({
           <button
             type="button"
             onClick={() => onChangeMonth(shiftMonth(selectedMonth, 1))}
-            aria-label="PrÃ³ximo mÃªs"
+            aria-label="Próximo mês"
             className="flex h-8 w-8 items-center justify-center rounded-full text-[#9ca39b] transition-colors hover:bg-[#222421] hover:text-[#f3f4f2]"
           >
             <ChevronRight className="h-4 w-4" />
@@ -194,22 +194,22 @@ export function ReportsView({
         </div>
       </div>
 
-      {/* GrÃ¡ficos */}
+      {/* Gráficos */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* GrÃ¡fico de Rosca: Despesas por Categoria (estilo Organizze Dark) */}
+        {/* Gráfico de Rosca: Despesas por Categoria (estilo Organizze Dark) */}
         <section className="rounded-2xl border border-[#2a2c29] bg-[#1a1b19] p-5 lg:col-span-5">
           <div className="mb-4">
             <h2 className="text-base font-bold text-[#f3f4f2]">
               Despesas por categoria
             </h2>
             <p className="text-xs text-[#737a72]">
-              DistribuiÃ§Ã£o em {formatMonthLabel(selectedMonth)}
+              Distribuição em {formatMonthLabel(selectedMonth)}
             </p>
           </div>
 
           {categoryPieData.length === 0 ? (
             <div className="flex h-72 items-center justify-center text-sm text-[#737a72]">
-              Nenhuma despesa registrada neste mÃªs.
+              Nenhuma despesa registrada neste mês.
             </div>
           ) : (
             <>
@@ -235,7 +235,7 @@ export function ReportsView({
                     <Tooltip
                       formatter={(value) =>
                         hideBalances
-                          ? 'R$ â€¢â€¢â€¢â€¢â€¢â€¢'
+                          ? 'R$ ••••••'
                           : `R$ ${Number(value ?? 0).toLocaleString('pt-BR')}`
                       }
                       contentStyle={{
@@ -251,7 +251,7 @@ export function ReportsView({
                 </ResponsiveContainer>
               </div>
 
-              {/* Lista de categorias com Ã­cone circular colorido, valor e percentual + Total */}
+              {/* Lista de categorias com ícone circular colorido, valor e percentual + Total */}
               <div className="mt-4 divide-y divide-[#2a2c29]">
                 {categoryPieData.map((item) => (
                   <div
@@ -294,14 +294,14 @@ export function ReportsView({
           )}
         </section>
 
-        {/* GrÃ¡fico de Barras: BalanÃ§o (Receitas vs Despesas) */}
+        {/* Gráfico de Barras: Balanço (Receitas vs Despesas) */}
         <section className="rounded-2xl border border-[#2a2c29] bg-[#1a1b19] p-5 lg:col-span-7">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="text-base font-bold text-[#f3f4f2]">
-                BalanÃ§o: Receitas vs Despesas
+                Balanço: Receitas vs Despesas
               </h2>
-              <p className="text-xs text-[#737a72]">Ãšltimos 4 meses (em R$)</p>
+              <p className="text-xs text-[#737a72]">Últimos 4 meses (em R$)</p>
             </div>
             <div className="flex items-center gap-3 text-xs font-medium text-[#9ca39b]">
               <span className="flex items-center gap-1.5">
@@ -341,7 +341,7 @@ export function ReportsView({
                   cursor={{ fill: '#222421' }}
                   formatter={(value) =>
                     hideBalances
-                      ? 'R$ â€¢â€¢â€¢â€¢â€¢â€¢'
+                      ? 'R$ ••••••'
                       : `R$ ${Number(value ?? 0).toLocaleString('pt-BR')}`
                   }
                   contentStyle={{
@@ -379,14 +379,14 @@ export function ReportsView({
               Limites de gastos
             </h2>
             <p className="text-xs text-[#737a72]">
-              Acompanhe quanto ainda tem disponÃ­vel em cada categoria no mÃªs.
+              Acompanhe quanto ainda tem disponível em cada categoria no mês.
             </p>
           </div>
 
           {budgetTotals.totalLimitCents > 0 && (
             <div className="rounded-xl border border-[#2653c4]/50 bg-[#2f6bff]/10 px-4 py-2 text-left sm:text-right">
               <p className="text-[11px] font-semibold uppercase tracking-wide text-[#9ca39b]">
-                Total disponÃ­vel
+                Total disponível
               </p>
               <p
                 className={`text-base font-bold ${
@@ -430,7 +430,7 @@ export function ReportsView({
                         </p>
                         {limitCents > 0 ? (
                           <p className="text-xs text-[#9ca39b]">
-                            DisponÃ­vel{' '}
+                            Disponível{' '}
                             <strong
                               className={
                                 isOver ? 'text-[#f06573]' : 'text-[#60a5fa]'
@@ -444,7 +444,7 @@ export function ReportsView({
                           </p>
                         ) : (
                           <p className="text-xs text-[#737a72]">
-                            Gasto: {maskValue(spentCents)} â€¢ Sem limite definido
+                            Gasto: {maskValue(spentCents)} • Sem limite definido
                           </p>
                         )}
                       </div>
