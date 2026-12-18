@@ -1,5 +1,6 @@
 'use client';
 
+import { useSyncExternalStore } from 'react';
 import {
   ArrowDownRight,
   ArrowUpRight,
@@ -37,6 +38,15 @@ interface DashboardViewProps {
   onOpenNewTransaction: () => void;
 }
 
+const emptySubscribe = () => () => {};
+
+function getClientGreeting(): string {
+  const hour = new Date().getHours();
+  if (hour < 12) return 'Bom dia';
+  if (hour < 18) return 'Boa tarde';
+  return 'Boa noite';
+}
+
 export function DashboardView({
   state,
   selectedMonth,
@@ -49,6 +59,12 @@ export function DashboardView({
   onOpenAiAssistant,
   onOpenNewTransaction,
 }: DashboardViewProps) {
+  const greeting = useSyncExternalStore(
+    emptySubscribe,
+    getClientGreeting,
+    () => 'Olá'
+  );
+
   const maskValue = (cents: number) =>
     hideBalances ? 'R$ ••••••' : formatBRL(cents);
 
@@ -59,179 +75,298 @@ export function DashboardView({
 
   const categoryMap = new Map(state.categories.map((c) => [c.id, c]));
 
+  const balanceTextColor =
+    monthSummary.totalBalanceCents < 0
+      ? 'text-[#f06573]'
+      : monthSummary.totalBalanceCents > 0
+        ? 'text-[#f3f4f2]'
+        : 'text-[#f3f4f2]';
+
   return (
     <div className="space-y-6">
       {/* Cabeçalho com saudação e seletor de mês */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#132348]">
-            Olá, {state.userName}!
-          </h1>
-          <p className="text-sm text-[#52627f]">
-            Acompanhe seu saldo, faturas e metas financeiras em tempo real.
+          <p className="text-xs font-medium uppercase tracking-wider text-[#737a72]">
+            {greeting},
           </p>
+          <h1 className="text-2xl font-bold tracking-tight text-[#f3f4f2]">
+            {state.userName}
+          </h1>
         </div>
 
-        <div className="inline-flex items-center self-start rounded-xl border border-[#e2e9f4] bg-white p-1 shadow-xs">
+        <div className="inline-flex items-center self-start rounded-full border border-[#2a2c29] bg-[#1a1b19] p-1">
           <button
             type="button"
             onClick={() => onChangeMonth(shiftMonth(selectedMonth, -1))}
             aria-label="Mês anterior"
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-[#52627f] transition-colors hover:bg-[#f4f7fc] hover:text-[#132348]"
+            className="flex h-8 w-8 items-center justify-center rounded-full text-[#9ca39b] transition-colors hover:bg-[#222421] hover:text-[#f3f4f2]"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
-          <span className="min-w-[136px] px-3 text-center text-sm font-semibold text-[#132348]">
+          <span className="min-w-[136px] px-3 text-center text-sm font-semibold text-[#f3f4f2]">
             {formatMonthLabel(selectedMonth)}
           </span>
           <button
             type="button"
             onClick={() => onChangeMonth(shiftMonth(selectedMonth, 1))}
             aria-label="Próximo mês"
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-[#52627f] transition-colors hover:bg-[#f4f7fc] hover:text-[#132348]"
+            className="flex h-8 w-8 items-center justify-center rounded-full text-[#9ca39b] transition-colors hover:bg-[#222421] hover:text-[#f3f4f2]"
           >
             <ChevronRight className="h-4 w-4" />
           </button>
         </div>
       </div>
 
-      {/* Card azul Saldo Geral com ondas SVG decorativas */}
-      <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#1b52df] via-[#1b52df] to-[#143db3] p-6 text-white shadow-md shadow-[#1b52df]/15">
-        {/* Ondas decorativas sutis */}
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 600 180"
-          preserveAspectRatio="none"
-          className="pointer-events-none absolute inset-0 h-full w-full opacity-20"
-        >
-          <path
-            d="M0,120 C140,170 280,50 430,110 C510,142 560,125 600,95 L600,180 L0,180 Z"
-            fill="#ffffff"
-          />
-          <path
-            d="M0,145 C170,95 310,175 480,120 C540,100 575,112 600,128 L600,180 L0,180 Z"
-            fill="#ffffff"
-            fillOpacity="0.55"
-          />
-        </svg>
-
-        <div className="relative z-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold uppercase tracking-[0.08em] text-white/80">
+      {/* Grid Superior: Card Principal (Saldo geral + Minhas contas) e Meus Cartões */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        {/* Card principal: Saldo geral + Minhas contas (estilo Organizze Dark) */}
+        <section className="rounded-2xl border border-[#2a2c29] bg-[#1a1b19] p-5 sm:p-6 lg:col-span-7">
+          {/* Topo: Saldo geral */}
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <span className="text-xs font-semibold uppercase tracking-[0.08em] text-[#9ca39b]">
                 Saldo geral
               </span>
-              <button
-                type="button"
-                onClick={onToggleHideBalances}
-                aria-label={hideBalances ? 'Mostrar valores' : 'Ocultar valores'}
-                className="rounded-lg bg-white/15 p-1 text-white/90 transition-colors hover:bg-white/25"
+              <p
+                className={`mt-1.5 text-3xl font-bold tracking-tight sm:text-4xl ${balanceTextColor}`}
               >
-                {hideBalances ? (
-                  <EyeOff className="h-3.5 w-3.5" />
-                ) : (
-                  <Eye className="h-3.5 w-3.5" />
-                )}
-              </button>
+                {maskValue(monthSummary.totalBalanceCents)}
+              </p>
             </div>
-            <p className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
-              {maskValue(monthSummary.totalBalanceCents)}
-            </p>
-            <p className="mt-1 text-xs text-white/80">
-              Soma de {state.accounts.length} conta(s) cadastrada(s)
-            </p>
-          </div>
 
-          <div className="flex flex-wrap gap-2">
             <button
               type="button"
-              onClick={onOpenNewTransaction}
-              className="rounded-xl bg-white px-4 py-2.5 text-xs font-semibold text-[#1b52df] shadow-xs transition-colors hover:bg-[#eaf0ff]"
+              onClick={onToggleHideBalances}
+              aria-label={hideBalances ? 'Mostrar valores' : 'Ocultar valores'}
+              className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#2a2c29] bg-[#222421] text-[#9ca39b] transition-colors hover:border-[#38b46e]/40 hover:text-[#f3f4f2]"
             >
-              + Novo lançamento
+              {hideBalances ? (
+                <EyeOff className="h-4 w-4" />
+              ) : (
+                <Eye className="h-4 w-4" />
+              )}
             </button>
+          </div>
+
+          {/* Divisor sutil */}
+          <div className="my-5 border-t border-[#2a2c29]" />
+
+          {/* Seção Minhas contas */}
+          <div>
+            <h2 className="text-sm font-bold text-[#f3f4f2]">Minhas contas</h2>
+
+            {state.accounts.length === 0 ? (
+              <p className="mt-3 text-sm text-[#737a72]">
+                Nenhuma conta cadastrada ainda.
+              </p>
+            ) : (
+              <ul className="mt-3 space-y-3">
+                {state.accounts.map((acc) => (
+                  <li
+                    key={acc.id}
+                    className="flex items-center justify-between gap-3 rounded-xl px-1 py-1 transition-colors hover:bg-[#222421]/60"
+                  >
+                    <div className="flex min-w-0 items-center gap-3">
+                      <span
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white"
+                        style={{ backgroundColor: acc.color }}
+                      >
+                        {acc.type === 'wallet' ? (
+                          <Wallet className="h-4 w-4" />
+                        ) : (
+                          <Landmark className="h-4 w-4" />
+                        )}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold text-[#f3f4f2]">
+                          {acc.name}
+                        </p>
+                        <p className="truncate text-xs text-[#737a72]">
+                          {acc.institution}
+                        </p>
+                      </div>
+                    </div>
+                    <span
+                      className={`shrink-0 text-sm font-bold ${
+                        acc.balanceCents < 0
+                          ? 'text-[#f06573]'
+                          : 'text-[#4ade80]'
+                      }`}
+                    >
+                      {maskValue(acc.balanceCents)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+
             <button
               type="button"
               onClick={() => onNavigate('accounts')}
-              className="rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 text-xs font-semibold text-white backdrop-blur-xs transition-colors hover:bg-white/20"
+              className="mt-5 w-full rounded-xl border border-[#38b46e]/70 bg-transparent py-2.5 text-sm font-semibold text-[#4ade80] transition-colors hover:bg-[#38b46e]/15"
             >
-              Ver contas
+              Gerenciar contas
             </button>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* 3 Cards de Resumo */}
+        {/* Coluna direita superior: Meus cartões + Consultor IA */}
+        <div className="flex flex-col gap-5 lg:col-span-5">
+          {/* Card Meus cartões */}
+          <section className="flex flex-1 flex-col justify-between rounded-2xl border border-[#2a2c29] bg-[#1a1b19] p-5 sm:p-6">
+            <div>
+              <div className="flex items-center justify-between">
+                <h2 className="text-base font-bold text-[#f3f4f2]">
+                  Meus cartões
+                </h2>
+                <span className="text-xs text-[#737a72]">
+                  {formatMonthLabel(selectedMonth)}
+                </span>
+              </div>
+
+              {monthSummary.cardInvoices.length === 0 ? (
+                <div className="mt-6 flex flex-col items-center justify-center py-4 text-center">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#222421] text-[#38b46e]">
+                    <CreditCardIcon className="h-6 w-6" />
+                  </div>
+                  <p className="mt-3 text-sm font-semibold text-[#f3f4f2]">
+                    Acompanhe suas faturas
+                  </p>
+                  <p className="mt-1 max-w-xs text-xs text-[#737a72]">
+                    Cadastre seus cartões de crédito para controlar limites e
+                    parcelamentos sem surpresas.
+                  </p>
+                </div>
+              ) : (
+                <div className="mt-4 space-y-4">
+                  {monthSummary.cardInvoices.map((card) => (
+                    <div key={card.cardId} className="space-y-1.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2.5">
+                          <span
+                            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white"
+                            style={{ backgroundColor: card.color }}
+                          >
+                            <CreditCardIcon className="h-4 w-4" />
+                          </span>
+                          <div>
+                            <p className="text-sm font-semibold text-[#f3f4f2]">
+                              {card.cardName}
+                            </p>
+                            <p className="text-[11px] text-[#737a72]">
+                              Fecha dia {card.closingDay} • Vence dia{' '}
+                              {card.dueDay}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <p className="text-sm font-bold text-[#f06573]">
+                            {maskValue(card.invoiceCents)}
+                          </p>
+                          <p className="text-[11px] text-[#737a72]">
+                            Disp. {maskValue(card.availableLimitCents)}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#222421]">
+                        <div
+                          className="h-full rounded-full transition-all"
+                          style={{
+                            width: `${Math.min(100, card.usagePercentage)}%`,
+                            backgroundColor:
+                              card.usagePercentage > 85 ? '#e05260' : card.color,
+                          }}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => onNavigate('accounts')}
+              className="mt-5 w-full rounded-xl border border-[#38b46e]/70 bg-transparent py-2.5 text-sm font-semibold text-[#4ade80] transition-colors hover:bg-[#38b46e]/15"
+            >
+              Gerenciar cartões
+            </button>
+          </section>
+        </div>
+      </div>
+
+      {/* Card Resumo do mês (Entradas x Saídas) + Saldo do mês */}
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-[#e2e9f4] bg-white p-5">
+        <div className="rounded-2xl border border-[#2a2c29] bg-[#1a1b19] p-5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wide text-[#637593]">
+            <span className="text-xs font-semibold uppercase tracking-wide text-[#9ca39b]">
               Receitas
             </span>
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#38b46e]/15 text-[#4ade80]">
               <ArrowUpRight className="h-4 w-4" />
             </span>
           </div>
-          <p className="mt-3 text-2xl font-bold text-emerald-600">
+          <p className="mt-3 text-2xl font-bold text-[#4ade80]">
             {maskValue(monthSummary.incomeCents)}
           </p>
-          <p className="mt-1 text-xs text-[#637593]">Entradas no mês</p>
+          <p className="mt-1 text-xs text-[#737a72]">Entradas no mês</p>
         </div>
 
-        <div className="rounded-2xl border border-[#e2e9f4] bg-white p-5">
+        <div className="rounded-2xl border border-[#2a2c29] bg-[#1a1b19] p-5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wide text-[#637593]">
+            <span className="text-xs font-semibold uppercase tracking-wide text-[#9ca39b]">
               Despesas
             </span>
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-rose-50 text-rose-600">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#e05260]/15 text-[#f06573]">
               <ArrowDownRight className="h-4 w-4" />
             </span>
           </div>
-          <p className="mt-3 text-2xl font-bold text-rose-600">
+          <p className="mt-3 text-2xl font-bold text-[#f06573]">
             {maskValue(monthSummary.expenseCents)}
           </p>
-          <p className="mt-1 text-xs text-[#637593]">Saídas e faturas</p>
+          <p className="mt-1 text-xs text-[#737a72]">Saídas e faturas</p>
         </div>
 
-        <div className="rounded-2xl border border-[#e2e9f4] bg-white p-5">
+        <div className="rounded-2xl border border-[#2a2c29] bg-[#1a1b19] p-5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wide text-[#637593]">
-              Saldo do mês
+            <span className="text-xs font-semibold uppercase tracking-wide text-[#9ca39b]">
+              Balanço do mês
             </span>
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#eaf0ff] text-[#1b52df]">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#222421] text-[#f3f4f2]">
               <Wallet className="h-4 w-4" />
             </span>
           </div>
           <p
             className={`mt-3 text-2xl font-bold ${
               monthSummary.monthBalanceCents >= 0
-                ? 'text-[#132348]'
-                : 'text-rose-600'
+                ? 'text-[#4ade80]'
+                : 'text-[#f06573]'
             }`}
           >
             {maskValue(monthSummary.monthBalanceCents)}
           </p>
-          <p className="mt-1 text-xs text-[#637593]">Receitas menos despesas</p>
+          <p className="mt-1 text-xs text-[#737a72]">Receitas menos despesas</p>
         </div>
       </section>
 
-      {/* Grid principal: Lançamentos recentes + Contas/Cartões & Consultor IA */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      {/* Grid Inferior: Lançamentos recentes + Consultor IA compacto */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         {/* Lançamentos recentes */}
-        <section className="rounded-2xl border border-[#e2e9f4] bg-white p-5 lg:col-span-7">
-          <div className="flex items-center justify-between border-b border-[#e2e9f4] pb-3.5">
+        <section className="rounded-2xl border border-[#2a2c29] bg-[#1a1b19] p-5 lg:col-span-8">
+          <div className="flex items-center justify-between border-b border-[#2a2c29] pb-3.5">
             <div>
-              <h2 className="text-base font-bold text-[#132348]">
+              <h2 className="text-base font-bold text-[#f3f4f2]">
                 Lançamentos recentes
               </h2>
-              <p className="text-xs text-[#637593]">
+              <p className="text-xs text-[#737a72]">
                 {formatMonthLabel(selectedMonth)}
               </p>
             </div>
             <button
               type="button"
               onClick={() => onNavigate('transactions')}
-              className="text-xs font-semibold text-[#1b52df] hover:underline"
+              className="text-xs font-semibold text-[#4ade80] hover:underline"
             >
               Ver todos
             </button>
@@ -239,19 +374,19 @@ export function DashboardView({
 
           {monthTransactions.length === 0 ? (
             <div className="py-10 text-center">
-              <p className="text-sm font-medium text-[#52627f]">
+              <p className="text-sm font-medium text-[#9ca39b]">
                 Nenhum lançamento registrado neste mês.
               </p>
               <button
                 type="button"
                 onClick={onOpenNewTransaction}
-                className="mt-3 rounded-xl bg-[#eaf0ff] px-4 py-2 text-xs font-semibold text-[#1b52df]"
+                className="mt-3 rounded-xl border border-[#38b46e]/70 bg-[#38b46e]/10 px-4 py-2 text-xs font-semibold text-[#4ade80] hover:bg-[#38b46e]/20"
               >
                 Adicionar primeiro lançamento
               </button>
             </div>
           ) : (
-            <ul className="divide-y divide-[#e2e9f4]">
+            <ul className="divide-y divide-[#2a2c29]">
               {monthTransactions.map((tx) => {
                 const cat = categoryMap.get(tx.categoryId);
                 const isIncome = tx.type === 'income';
@@ -262,24 +397,24 @@ export function DashboardView({
                   >
                     <div className="flex min-w-0 items-center gap-3">
                       <span
-                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full"
                         style={{
-                          backgroundColor: `${cat?.color ?? '#64748B'}18`,
-                          color: cat?.color ?? '#64748B',
+                          backgroundColor: `${cat?.color ?? '#64748B'}22`,
+                          color: cat?.color ?? '#9ca39b',
                         }}
                       >
                         <CategoryIcon icon={cat?.icon ?? 'circle-ellipsis'} />
                       </span>
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold text-[#132348]">
+                        <p className="truncate text-sm font-semibold text-[#f3f4f2]">
                           {tx.description}
                           {tx.totalInstallments && tx.totalInstallments > 1 && (
-                            <span className="ml-1.5 rounded-md bg-[#f4f7fc] px-1.5 py-0.5 text-[11px] font-medium text-[#52627f]">
+                            <span className="ml-1.5 rounded-md bg-[#222421] px-1.5 py-0.5 text-[11px] font-medium text-[#9ca39b]">
                               {tx.installmentNumber}/{tx.totalInstallments}
                             </span>
                           )}
                         </p>
-                        <p className="text-xs text-[#637593]">
+                        <p className="text-xs text-[#737a72]">
                           {cat?.name ?? 'Outros'} •{' '}
                           {tx.dateISO.split('-').reverse().join('/')}
                         </p>
@@ -289,7 +424,7 @@ export function DashboardView({
                     <div className="flex shrink-0 items-center gap-2.5">
                       <span
                         className={`text-sm font-bold ${
-                          isIncome ? 'text-emerald-600' : 'text-[#132348]'
+                          isIncome ? 'text-[#4ade80]' : 'text-[#f06573]'
                         }`}
                       >
                         {isIncome ? '+' : '-'} {maskValue(tx.amountCents)}
@@ -300,8 +435,8 @@ export function DashboardView({
                         title={tx.paid ? 'Pago/Recebido' : 'Pendente'}
                         className={`rounded-lg p-1 transition-colors ${
                           tx.paid
-                            ? 'text-emerald-600 hover:bg-emerald-50'
-                            : 'text-amber-500 hover:bg-amber-50'
+                            ? 'text-[#4ade80] hover:bg-[#38b46e]/15'
+                            : 'text-amber-400 hover:bg-amber-400/15'
                         }`}
                       >
                         {tx.paid ? (
@@ -318,119 +453,45 @@ export function DashboardView({
           )}
         </section>
 
-        {/* Coluna direita: Consultor IA + Contas e Cartões */}
-        <div className="space-y-6 lg:col-span-5">
-          {/* Card rápido Consultor IA */}
-          <section className="rounded-2xl border border-[#1b52df]/20 bg-gradient-to-br from-[#eaf0ff] via-white to-white p-5">
+        {/* Card compacto Consultor IA */}
+        <section className="flex flex-col justify-between rounded-2xl border border-[#2e7d52]/60 bg-gradient-to-br from-[#38b46e]/12 via-[#1a1b19] to-[#1a1b19] p-5 lg:col-span-4">
+          <div>
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#1b52df] text-white">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#38b46e] text-[#111210]">
                   <Sparkles className="h-4 w-4" />
                 </div>
                 <div>
-                  <h2 className="text-sm font-bold text-[#132348]">
+                  <h2 className="text-sm font-bold text-[#f3f4f2]">
                     Consultor IA
                   </h2>
-                  <p className="text-xs text-[#52627f]">
-                    Diagnóstico inteligente do seu mês
+                  <p className="text-xs text-[#9ca39b]">
+                    Diagnóstico do mês
                   </p>
                 </div>
               </div>
-              <span className="rounded-full bg-[#1b52df]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#1b52df]">
+              <span className="rounded-full bg-[#38b46e]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[#4ade80]">
                 Grátis
               </span>
             </div>
-            <p className="mt-3 text-xs leading-relaxed text-[#52627f]">
+            <p className="mt-3 text-xs leading-relaxed text-[#9ca39b]">
               Receba uma análise personalizada sobre seus gastos por categoria,
-              uso de cartão de crédito e oportunidades de economia em{' '}
-              <strong className="text-[#132348]">
+              uso de cartão e oportunidades de economia em{' '}
+              <strong className="text-[#f3f4f2]">
                 {formatMonthLabel(selectedMonth)}
               </strong>
               .
             </p>
-            <button
-              type="button"
-              onClick={onOpenAiAssistant}
-              className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#1b52df] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#1644bd]"
-            >
-              <Sparkles className="h-3.5 w-3.5" />
-              <span>Analisar finanças do mês</span>
-            </button>
-          </section>
-
-          {/* Resumo de Contas e Cartões */}
-          <section className="rounded-2xl border border-[#e2e9f4] bg-white p-5">
-            <div className="flex items-center justify-between border-b border-[#e2e9f4] pb-3">
-              <h2 className="text-base font-bold text-[#132348]">
-                Contas e cartões
-              </h2>
-              <button
-                type="button"
-                onClick={() => onNavigate('accounts')}
-                className="text-xs font-semibold text-[#1b52df] hover:underline"
-              >
-                Gerenciar
-              </button>
-            </div>
-
-            <div className="mt-3 space-y-3">
-              {state.accounts.slice(0, 3).map((acc) => (
-                <div
-                  key={acc.id}
-                  className="flex items-center justify-between text-sm"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <span
-                      className="flex h-7 w-7 items-center justify-center rounded-lg text-white"
-                      style={{ backgroundColor: acc.color }}
-                    >
-                      <Landmark className="h-3.5 w-3.5" />
-                    </span>
-                    <div>
-                      <p className="font-medium text-[#132348]">{acc.name}</p>
-                      <p className="text-[11px] text-[#637593]">
-                        {acc.institution}
-                      </p>
-                    </div>
-                  </div>
-                  <span className="font-semibold text-[#132348]">
-                    {maskValue(acc.balanceCents)}
-                  </span>
-                </div>
-              ))}
-
-              {monthSummary.cardInvoices.length > 0 && (
-                <div className="border-t border-[#e2e9f4] pt-3 space-y-2.5">
-                  {monthSummary.cardInvoices.map((card) => (
-                    <div key={card.cardId} className="space-y-1">
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="flex items-center gap-1.5 font-semibold text-[#132348]">
-                          <CreditCardIcon
-                            className="h-3.5 w-3.5"
-                            style={{ color: card.color }}
-                          />
-                          {card.cardName}
-                        </span>
-                        <span className="font-semibold text-[#52627f]">
-                          Fatura: {maskValue(card.invoiceCents)}
-                        </span>
-                      </div>
-                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#f4f7fc]">
-                        <div
-                          className="h-full rounded-full transition-all"
-                          style={{
-                            width: `${Math.min(100, card.usagePercentage)}%`,
-                            backgroundColor: card.color,
-                          }}
-                        />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </section>
-        </div>
+          </div>
+          <button
+            type="button"
+            onClick={onOpenAiAssistant}
+            className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#38b46e] px-4 py-2.5 text-xs font-bold text-[#111210] transition-colors hover:bg-[#2fa05f]"
+          >
+            <Sparkles className="h-3.5 w-3.5" />
+            <span>Analisar finanças do mês</span>
+          </button>
+        </section>
       </div>
     </div>
   );

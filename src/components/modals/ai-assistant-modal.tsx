@@ -90,25 +90,25 @@ export function AiAssistantModal({
   const analysis = result?.data;
   const scoreColor =
     (analysis?.healthScore ?? 0) >= 75
-      ? 'text-emerald-600 bg-emerald-50 border-emerald-200'
+      ? 'text-[#4ade80] bg-[#38b46e]/15 border-[#38b46e]/40'
       : (analysis?.healthScore ?? 0) >= 50
-        ? 'text-amber-600 bg-amber-50 border-amber-200'
-        : 'text-rose-600 bg-rose-50 border-rose-200';
+        ? 'text-amber-300 bg-amber-500/15 border-amber-500/40'
+        : 'text-[#f06573] bg-[#e05260]/15 border-[#e05260]/40';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-[#132348]/40 p-0 backdrop-blur-xs sm:items-center sm:p-4">
-      <div className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-t-3xl border border-[#e2e9f4] bg-white p-5 shadow-2xl sm:rounded-2xl sm:p-6">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 p-0 backdrop-blur-xs sm:items-center sm:p-4">
+      <div className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-t-3xl border border-[#2a2c29] bg-[#1a1b19] p-5 text-[#f3f4f2] shadow-2xl sm:rounded-2xl sm:p-6">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-[#e2e9f4] pb-3.5">
+        <div className="flex items-center justify-between border-b border-[#2a2c29] pb-3.5">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#1b52df] text-white">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#38b46e] text-[#111210]">
               <Sparkles className="h-4 w-4" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-[#132348]">
+              <h2 className="text-base font-bold text-[#f3f4f2]">
                 Consultor Financeiro IA
               </h2>
-              <p className="text-xs text-[#637593]">
+              <p className="text-xs text-[#737a72]">
                 Diagnóstico de {formatMonthLabel(selectedMonth)}
               </p>
             </div>
@@ -116,7 +116,7 @@ export function AiAssistantModal({
 
           <div className="flex items-center gap-2">
             {result?.providerUsed && (
-              <span className="rounded-full bg-[#eaf0ff] px-2.5 py-1 text-[11px] font-semibold text-[#1b52df]">
+              <span className="rounded-full bg-[#38b46e]/15 px-2.5 py-1 text-[11px] font-semibold text-[#4ade80]">
                 {PROVIDER_LABELS[result.providerUsed]}
               </span>
             )}
@@ -124,7 +124,7 @@ export function AiAssistantModal({
               type="button"
               onClick={onClose}
               aria-label="Fechar"
-              className="rounded-xl p-1.5 text-[#637593] hover:bg-[#f4f7fc] hover:text-[#132348]"
+              className="rounded-xl p-1.5 text-[#737a72] transition-colors hover:bg-[#222421] hover:text-[#f3f4f2]"
             >
               <X className="h-5 w-5" />
             </button>
@@ -135,21 +135,21 @@ export function AiAssistantModal({
         <div className="mt-5">
           {loading ? (
             <div className="flex flex-col items-center justify-center py-12 text-center">
-              <Loader2 className="h-8 w-8 animate-spin text-[#1b52df]" />
-              <p className="mt-3 text-sm font-semibold text-[#132348]">
+              <Loader2 className="h-8 w-8 animate-spin text-[#4ade80]" />
+              <p className="mt-3 text-sm font-semibold text-[#f3f4f2]">
                 Analisando suas receitas, despesas e faturas...
               </p>
-              <p className="mt-1 text-xs text-[#637593]">
+              <p className="mt-1 text-xs text-[#737a72]">
                 Usando fallback inteligente entre provedores gratuitos.
               </p>
             </div>
           ) : error ? (
-            <div className="rounded-2xl border border-rose-200 bg-rose-50 p-5 text-center">
-              <p className="text-sm font-semibold text-rose-700">{error}</p>
+            <div className="rounded-2xl border border-[#e05260]/30 bg-[#e05260]/10 p-5 text-center">
+              <p className="text-sm font-semibold text-[#f06573]">{error}</p>
               <button
                 type="button"
                 onClick={runAnalysis}
-                className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white"
+                className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-[#e05260] px-4 py-2 text-xs font-semibold text-white hover:bg-[#c9414f]"
               >
                 <RefreshCw className="h-3.5 w-3.5" />
                 <span>Tentar novamente</span>
@@ -158,7 +158,7 @@ export function AiAssistantModal({
           ) : analysis ? (
             <div className="space-y-5">
               {/* Score & Headline */}
-              <div className="flex flex-col gap-4 rounded-2xl border border-[#e2e9f4] bg-[#f4f7fc]/60 p-4 sm:flex-row sm:items-center">
+              <div className="flex flex-col gap-4 rounded-2xl border border-[#2a2c29] bg-[#222421] p-4 sm:flex-row sm:items-center">
                 <div
                   className={`flex h-20 w-20 shrink-0 flex-col items-center justify-center rounded-2xl border ${scoreColor}`}
                 >
@@ -170,10 +170,10 @@ export function AiAssistantModal({
                   </span>
                 </div>
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-[#637593]">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-[#737a72]">
                     Resumo executivo
                   </p>
-                  <p className="mt-1 text-sm font-semibold leading-relaxed text-[#132348]">
+                  <p className="mt-1 text-sm font-semibold leading-relaxed text-[#f3f4f2]">
                     {analysis.headline}
                   </p>
                 </div>
@@ -181,15 +181,15 @@ export function AiAssistantModal({
 
               {/* Destaques */}
               {analysis.highlights.length > 0 && (
-                <div className="rounded-2xl border border-emerald-200 bg-emerald-50/50 p-4">
-                  <h3 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-emerald-700">
+                <div className="rounded-2xl border border-[#38b46e]/30 bg-[#38b46e]/10 p-4">
+                  <h3 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-[#4ade80]">
                     <CheckCircle2 className="h-4 w-4" />
                     <span>Pontos positivos</span>
                   </h3>
-                  <ul className="mt-2.5 space-y-1.5 text-sm text-[#132348]">
+                  <ul className="mt-2.5 space-y-1.5 text-sm text-[#f3f4f2]">
                     {analysis.highlights.map((item, idx) => (
                       <li key={idx} className="flex items-start gap-2">
-                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" />
+                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#4ade80]" />
                         <span>{item}</span>
                       </li>
                     ))}
@@ -199,15 +199,15 @@ export function AiAssistantModal({
 
               {/* Alertas */}
               {analysis.warnings.length > 0 && (
-                <div className="rounded-2xl border border-amber-200 bg-amber-50/60 p-4">
-                  <h3 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-amber-700">
+                <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4">
+                  <h3 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-amber-300">
                     <AlertTriangle className="h-4 w-4" />
                     <span>Pontos de atenção</span>
                   </h3>
-                  <ul className="mt-2.5 space-y-1.5 text-sm text-[#132348]">
+                  <ul className="mt-2.5 space-y-1.5 text-sm text-[#f3f4f2]">
                     {analysis.warnings.map((item, idx) => (
                       <li key={idx} className="flex items-start gap-2">
-                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" />
+                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400" />
                         <span>{item}</span>
                       </li>
                     ))}
@@ -217,15 +217,15 @@ export function AiAssistantModal({
 
               {/* Recomendações */}
               {analysis.recommendations.length > 0 && (
-                <div className="rounded-2xl border border-[#1b52df]/20 bg-[#eaf0ff]/50 p-4">
-                  <h3 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-[#1b52df]">
+                <div className="rounded-2xl border border-[#2a2c29] bg-[#222421] p-4">
+                  <h3 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-[#4ade80]">
                     <Lightbulb className="h-4 w-4" />
                     <span>Recomendações práticas</span>
                   </h3>
-                  <ul className="mt-2.5 space-y-1.5 text-sm text-[#132348]">
+                  <ul className="mt-2.5 space-y-1.5 text-sm text-[#f3f4f2]">
                     {analysis.recommendations.map((item, idx) => (
                       <li key={idx} className="flex items-start gap-2">
-                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#1b52df]" />
+                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#38b46e]" />
                         <span>{item}</span>
                       </li>
                     ))}
@@ -233,11 +233,11 @@ export function AiAssistantModal({
                 </div>
               )}
 
-              <div className="flex items-center justify-between border-t border-[#e2e9f4] pt-4">
+              <div className="flex items-center justify-between border-t border-[#2a2c29] pt-4">
                 <button
                   type="button"
                   onClick={runAnalysis}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#e2e9f4] px-3.5 py-2 text-xs font-semibold text-[#52627f] hover:bg-[#f4f7fc]"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#2a2c29] bg-[#222421] px-3.5 py-2 text-xs font-semibold text-[#9ca39b] transition-colors hover:text-[#f3f4f2]"
                 >
                   <RefreshCw className="h-3.5 w-3.5" />
                   <span>Atualizar análise</span>
@@ -245,7 +245,7 @@ export function AiAssistantModal({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="rounded-xl bg-[#1b52df] px-5 py-2 text-xs font-semibold text-white hover:bg-[#1644bd]"
+                  className="rounded-xl bg-[#38b46e] px-5 py-2 text-xs font-bold text-[#111210] transition-colors hover:bg-[#2fa05f]"
                 >
                   Entendi
                 </button>

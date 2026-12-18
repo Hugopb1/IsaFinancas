@@ -45,20 +45,20 @@ const NAV_ITEMS: Array<{
   {
     id: 'transactions',
     label: 'Lançamentos',
-    mobileLabel: 'Extrato',
+    mobileLabel: 'Lançamentos',
     icon: ArrowLeftRight,
-  },
-  {
-    id: 'accounts',
-    label: 'Contas e cartões',
-    mobileLabel: 'Carteira',
-    icon: CreditCard,
   },
   {
     id: 'reports',
     label: 'Relatórios',
-    mobileLabel: 'Metas',
+    mobileLabel: 'Relatórios',
     icon: BarChart3,
+  },
+  {
+    id: 'accounts',
+    label: 'Contas e cartões',
+    mobileLabel: 'Contas',
+    icon: CreditCard,
   },
 ];
 
@@ -97,19 +97,19 @@ export function AppShell({
     : 'Backup automático Supabase';
 
   return (
-    <div className="min-h-screen bg-[#f4f7fc] text-[#132348]">
+    <div className="min-h-screen bg-[#111210] text-[#f3f4f2]">
       {/* Sidebar fixa Desktop (lg+) */}
-      <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:flex lg:w-[224px] lg:flex-col lg:border-r lg:border-[#e2e9f4] lg:bg-white">
+      <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:flex lg:w-[228px] lg:flex-col lg:border-r lg:border-[#262825] lg:bg-[#161715]">
         {/* Marca */}
-        <div className="flex h-16 items-center gap-2.5 border-b border-[#e2e9f4] px-4">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#1b52df] text-white shadow-sm">
+        <div className="flex h-16 items-center gap-2.5 border-b border-[#262825] px-4">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#38b46e] text-[#111210] shadow-sm shadow-[#38b46e]/20">
             <TrendingUp className="h-5 w-5" />
           </div>
           <div className="min-w-0">
-            <p className="truncate text-[15px] font-bold leading-tight text-[#132348]">
+            <p className="truncate text-[15px] font-bold leading-tight text-[#38b46e]">
               Isabelle Finanças
             </p>
-            <p className="text-[10px] font-semibold tracking-[0.08em] text-[#637593]">
+            <p className="text-[10px] font-semibold tracking-[0.08em] text-[#737a72]">
               CONTROLE PESSOAL
             </p>
           </div>
@@ -119,8 +119,17 @@ export function AppShell({
         <div className="flex flex-1 flex-col justify-between overflow-y-auto px-3 py-5">
           <div className="space-y-6">
             <div>
-              <p className="mb-2 px-2.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#637593]">
-                ESPAÇO PESSOAL
+              <button
+                type="button"
+                onClick={onOpenNewTransaction}
+                className="mb-5 flex w-full items-center justify-center gap-2 rounded-xl bg-[#e05260] px-4 py-2.5 text-[13.5px] font-semibold text-white shadow-md shadow-[#e05260]/20 transition-colors hover:bg-[#c9414f]"
+              >
+                <Plus className="h-4 w-4" />
+                <span>Novo lançamento</span>
+              </button>
+
+              <p className="mb-2 px-2.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#737a72]">
+                MENU PRINCIPAL
               </p>
               <nav className="space-y-1">
                 {NAV_ITEMS.map((item) => {
@@ -133,13 +142,13 @@ export function AppShell({
                       onClick={() => onTabChange(item.id)}
                       className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-[13.5px] font-medium transition-colors ${
                         active
-                          ? 'bg-[#eaf0ff] font-semibold text-[#1b52df]'
-                          : 'text-[#52627f] hover:bg-[#f4f7fc] hover:text-[#132348]'
+                          ? 'bg-[#38b46e]/15 font-semibold text-[#4ade80]'
+                          : 'text-[#9ca39b] hover:bg-[#222421] hover:text-[#f3f4f2]'
                       }`}
                     >
                       <Icon
                         className={`h-4 w-4 shrink-0 ${
-                          active ? 'text-[#1b52df]' : 'text-[#637593]'
+                          active ? 'text-[#4ade80]' : 'text-[#737a72]'
                         }`}
                       />
                       <span>{item.label}</span>
@@ -150,15 +159,15 @@ export function AppShell({
             </div>
 
             <div>
-              <p className="mb-2 px-2.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#637593]">
+              <p className="mb-2 px-2.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#737a72]">
                 INTELIGÊNCIA ARTIFICIAL
               </p>
               <button
                 type="button"
                 onClick={onOpenAiAssistant}
-                className="flex w-full items-center gap-2.5 rounded-xl border border-[#e2e9f4] bg-gradient-to-r from-[#eaf0ff] to-[#f4f7fc] px-3 py-2.5 text-left text-[13.5px] font-semibold text-[#1b52df] transition-all hover:border-[#1b52df]/40 hover:shadow-sm"
+                className="flex w-full items-center gap-2.5 rounded-xl border border-[#2e7d52]/60 bg-[#38b46e]/10 px-3 py-2.5 text-left text-[13.5px] font-semibold text-[#4ade80] transition-all hover:border-[#38b46e] hover:bg-[#38b46e]/15"
               >
-                <Sparkles className="h-4 w-4 shrink-0 text-[#1b52df]" />
+                <Sparkles className="h-4 w-4 shrink-0 text-[#4ade80]" />
                 <span>Consultor IA</span>
               </button>
             </div>
@@ -168,25 +177,25 @@ export function AppShell({
           <button
             type="button"
             onClick={onOpenAccountSettings}
-            className="mt-6 rounded-xl border border-[#e2e9f4] bg-[#f4f7fc] p-3 text-left transition-colors hover:border-[#1b52df]/30 hover:bg-[#eaf0ff]/50"
+            className="mt-6 rounded-xl border border-[#2a2c29] bg-[#1a1b19] p-3 text-left transition-colors hover:border-[#38b46e]/40 hover:bg-[#222421]"
           >
             <div className="flex items-center gap-2">
               <span
                 className={`inline-flex h-2 w-2 rounded-full ${
                   !isAuthenticated
-                    ? 'bg-amber-500'
+                    ? 'bg-amber-400'
                     : syncStatus === 'error'
-                      ? 'bg-rose-500'
+                      ? 'bg-[#e05260]'
                       : syncStatus === 'syncing'
-                        ? 'animate-pulse bg-[#1b52df]'
-                        : 'bg-emerald-500'
+                        ? 'animate-pulse bg-[#4ade80]'
+                        : 'bg-[#38b46e]'
                 }`}
               />
-              <span className="text-xs font-semibold text-[#132348]">
+              <span className="text-xs font-semibold text-[#f3f4f2]">
                 {syncLabel}
               </span>
             </div>
-            <p className="mt-1 flex items-center gap-1 text-[11px] text-[#637593]">
+            <p className="mt-1 flex items-center gap-1 text-[11px] text-[#737a72]">
               <Cloud className="h-3 w-3 shrink-0" />
               <span className="truncate">{syncSublabel}</span>
             </p>
@@ -195,20 +204,20 @@ export function AppShell({
       </aside>
 
       {/* Área principal */}
-      <div className="flex min-h-screen flex-col lg:pl-[224px]">
+      <div className="flex min-h-screen flex-col lg:pl-[228px]">
         {/* Topbar Desktop */}
-        <header className="sticky top-0 z-20 hidden h-16 items-center justify-between border-b border-[#e2e9f4] bg-white/95 px-6 backdrop-blur lg:flex">
+        <header className="sticky top-0 z-20 hidden h-16 items-center justify-between border-b border-[#262825] bg-[#111210]/90 px-6 backdrop-blur lg:flex">
           <div className="flex items-center gap-2 text-sm">
-            <span className="text-[#637593]">Meu espaço</span>
-            <span className="text-[#637593]">&gt;</span>
-            <span className="font-semibold text-[#132348]">{currentNav.label}</span>
+            <span className="text-[#737a72]">Meu espaço</span>
+            <span className="text-[#737a72]">&gt;</span>
+            <span className="font-semibold text-[#f3f4f2]">{currentNav.label}</span>
           </div>
 
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={onOpenNewTransaction}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#1b52df] px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#1644bd]"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#e05260] px-4 py-2 text-sm font-semibold text-white shadow-sm shadow-[#e05260]/20 transition-colors hover:bg-[#c9414f]"
             >
               <Plus className="h-4 w-4" />
               <span>Novo lançamento</span>
@@ -220,31 +229,31 @@ export function AppShell({
                 type="button"
                 onClick={() => setShowAlertsPopover((prev) => !prev)}
                 aria-label="Alertas financeiros"
-                className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-[#e2e9f4] bg-white text-[#52627f] transition-colors hover:bg-[#f4f7fc] hover:text-[#132348]"
+                className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-[#2a2c29] bg-[#1a1b19] text-[#9ca39b] transition-colors hover:bg-[#222421] hover:text-[#f3f4f2]"
               >
                 <Bell className="h-4 w-4" />
                 {pendingCount > 0 && (
-                  <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white">
+                  <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#e05260] px-1 text-[10px] font-bold text-white">
                     {pendingCount}
                   </span>
                 )}
               </button>
 
               {showAlertsPopover && (
-                <div className="absolute right-0 mt-2 w-72 rounded-2xl border border-[#e2e9f4] bg-white p-4 shadow-lg">
+                <div className="absolute right-0 mt-2 w-72 rounded-2xl border border-[#2a2c29] bg-[#1a1b19] p-4 shadow-2xl">
                   <div className="flex items-center justify-between">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-[#637593]">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-[#737a72]">
                       Notificações
                     </p>
                     <button
                       type="button"
                       onClick={() => setShowAlertsPopover(false)}
-                      className="text-xs font-medium text-[#1b52df]"
+                      className="text-xs font-medium text-[#4ade80] hover:underline"
                     >
                       Fechar
                     </button>
                   </div>
-                  <p className="mt-2 text-sm text-[#52627f]">
+                  <p className="mt-2 text-sm text-[#9ca39b]">
                     {pendingCount > 0
                       ? `Você tem ${pendingCount} lançamento(s) pendente(s) no mês selecionado.`
                       : 'Tudo em dia! Nenhum lançamento pendente neste mês.'}
@@ -256,7 +265,7 @@ export function AppShell({
                         setShowAlertsPopover(false);
                         onTabChange('transactions');
                       }}
-                      className="mt-3 w-full rounded-xl bg-[#eaf0ff] py-2 text-xs font-semibold text-[#1b52df] hover:bg-[#dce6ff]"
+                      className="mt-3 w-full rounded-xl border border-[#38b46e]/60 bg-[#38b46e]/10 py-2 text-xs font-semibold text-[#4ade80] hover:bg-[#38b46e]/20"
                     >
                       Ver lançamentos
                     </button>
@@ -270,12 +279,12 @@ export function AppShell({
               type="button"
               onClick={onOpenAccountSettings}
               aria-label="Conta e configurações"
-              className="flex items-center gap-2 rounded-xl border border-[#e2e9f4] bg-white py-1.5 pl-1.5 pr-3 transition-colors hover:bg-[#f4f7fc]"
+              className="flex items-center gap-2 rounded-xl border border-[#2a2c29] bg-[#1a1b19] py-1.5 pl-1.5 pr-3 transition-colors hover:bg-[#222421]"
             >
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#eaf0ff] text-xs font-bold text-[#1b52df]">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#38b46e]/15 text-xs font-bold text-[#4ade80]">
                 {initials || 'I'}
               </span>
-              <span className="text-sm font-medium text-[#132348]">
+              <span className="text-sm font-medium text-[#f3f4f2]">
                 {userName}
               </span>
             </button>
@@ -283,16 +292,16 @@ export function AppShell({
         </header>
 
         {/* Cabeçalho compacto Mobile (<lg) */}
-        <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-[#e2e9f4] bg-white/95 px-4 backdrop-blur lg:hidden">
+        <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-[#262825] bg-[#111210]/95 px-4 backdrop-blur lg:hidden">
           <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#1b52df] text-white">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#38b46e] text-[#111210]">
               <TrendingUp className="h-4 w-4" />
             </div>
             <div>
-              <p className="text-sm font-bold leading-tight text-[#132348]">
+              <p className="text-sm font-bold leading-tight text-[#f3f4f2]">
                 Isabelle Finanças
               </p>
-              <p className="text-[10px] font-medium text-[#637593]">
+              <p className="text-[10px] font-medium text-[#737a72]">
                 {isAuthenticated ? 'Nuvem ativa' : 'Modo demo'}
               </p>
             </div>
@@ -302,7 +311,7 @@ export function AppShell({
             <button
               type="button"
               onClick={onOpenAiAssistant}
-              className="inline-flex items-center gap-1 rounded-xl bg-[#eaf0ff] px-2.5 py-1.5 text-xs font-semibold text-[#1b52df]"
+              className="inline-flex items-center gap-1 rounded-xl border border-[#2e7d52]/60 bg-[#38b46e]/15 px-2.5 py-1.5 text-xs font-semibold text-[#4ade80]"
             >
               <Sparkles className="h-3.5 w-3.5" />
               <span>IA</span>
@@ -311,23 +320,36 @@ export function AppShell({
               type="button"
               onClick={onOpenAccountSettings}
               aria-label="Conta e configurações"
-              className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#e2e9f4] bg-white text-[#52627f]"
+              className="relative flex h-8 w-8 items-center justify-center rounded-xl border border-[#2a2c29] bg-[#1a1b19] text-[#9ca39b]"
             >
               <UserCircle2 className="h-4 w-4" />
+              {pendingCount > 0 && (
+                <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-[#e05260]" />
+              )}
             </button>
           </div>
         </header>
 
         {/* Conteúdo principal */}
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-5 pb-24 sm:px-6 lg:py-7 lg:pb-10">
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-5 pb-28 sm:px-6 lg:py-7 lg:pb-10">
           {children}
         </main>
       </div>
 
+      {/* Botão flutuante redondo coral-vermelho (+) Mobile (<lg) */}
+      <button
+        type="button"
+        onClick={onOpenNewTransaction}
+        aria-label="Novo lançamento"
+        className="fixed bottom-20 right-4 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-[#e05260] text-white shadow-lg shadow-[#e05260]/35 transition-transform hover:bg-[#c9414f] active:scale-95 lg:hidden"
+      >
+        <Plus className="h-7 w-7" />
+      </button>
+
       {/* Barra inferior fixa Mobile (<lg) */}
-      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-[#e2e9f4] bg-white/95 px-2 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-[#262825] bg-[#161715]/95 px-2 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
         <div className="mx-auto flex h-16 max-w-md items-center justify-around">
-          {NAV_ITEMS.slice(0, 2).map((item) => {
+          {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;
             return (
@@ -335,8 +357,8 @@ export function AppShell({
                 key={item.id}
                 type="button"
                 onClick={() => onTabChange(item.id)}
-                className={`flex flex-col items-center gap-0.5 px-2 py-1 text-[11px] font-medium ${
-                  active ? 'text-[#1b52df]' : 'text-[#637593]'
+                className={`flex flex-col items-center gap-1 px-2 py-1 text-[11px] font-medium transition-colors ${
+                  active ? 'text-[#38b46e]' : 'text-[#737a72] hover:text-[#9ca39b]'
                 }`}
               >
                 <Icon className="h-5 w-5" />
@@ -345,33 +367,14 @@ export function AppShell({
             );
           })}
 
-          {/* Botão central + */}
           <button
             type="button"
-            onClick={onOpenNewTransaction}
-            aria-label="Novo lançamento"
-            className="-mt-5 flex h-12 w-12 items-center justify-center rounded-full bg-[#1b52df] text-white shadow-lg shadow-[#1b52df]/30 transition-transform active:scale-95"
+            onClick={onOpenAccountSettings}
+            className="flex flex-col items-center gap-1 px-2 py-1 text-[11px] font-medium text-[#737a72] transition-colors hover:text-[#9ca39b]"
           >
-            <Plus className="h-6 w-6" />
+            <UserCircle2 className="h-5 w-5" />
+            <span>Conta</span>
           </button>
-
-          {NAV_ITEMS.slice(2, 4).map((item) => {
-            const Icon = item.icon;
-            const active = activeTab === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => onTabChange(item.id)}
-                className={`flex flex-col items-center gap-0.5 px-2 py-1 text-[11px] font-medium ${
-                  active ? 'text-[#1b52df]' : 'text-[#637593]'
-                }`}
-              >
-                <Icon className="h-5 w-5" />
-                <span>{item.mobileLabel}</span>
-              </button>
-            );
-          })}
         </div>
       </nav>
     </div>

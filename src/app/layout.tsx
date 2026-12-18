@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   manifest: '/manifest.webmanifest',
   appleWebApp: {
     capable: true,
-    statusBarStyle: 'default',
+    statusBarStyle: 'black-translucent',
     title: 'Isabelle Finanças',
   },
   icons: {
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#1b52df',
+  themeColor: '#111210',
   width: 'device-width',
   initialScale: 1,
   maximumScale: 1,
@@ -36,10 +36,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="pt-BR" className="h-full" suppressHydrationWarning>
+    <html lang="pt-BR" className="dark h-full" suppressHydrationWarning>
       <body
         suppressHydrationWarning
-        className="min-h-full bg-[#f4f7fc] text-[#132348] font-sans antialiased selection:bg-[#eaf0ff] selection:text-[#1b52df]"
+        className="min-h-full bg-[#111210] text-[#f3f4f2] font-sans antialiased selection:bg-[#38b46e]/25 selection:text-[#4ade80]"
       >
         <PwaRegister />
         {children}

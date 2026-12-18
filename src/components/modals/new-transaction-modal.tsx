@@ -274,32 +274,32 @@ export function NewTransactionModal({
   const isCreditMode = paymentMethod === 'credit' && type === 'expense';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-[#132348]/40 p-0 backdrop-blur-xs sm:items-center sm:p-4">
-      <div className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-t-3xl border border-[#e2e9f4] bg-white p-5 shadow-2xl sm:rounded-2xl sm:p-6">
-        <div className="flex items-center justify-between border-b border-[#e2e9f4] pb-3.5">
-          <h2 className="text-lg font-bold text-[#132348]">Novo lançamento</h2>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 p-0 backdrop-blur-xs sm:items-center sm:p-4">
+      <div className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-t-3xl border border-[#2a2c29] bg-[#1a1b19] p-5 text-[#f3f4f2] shadow-2xl sm:rounded-2xl sm:p-6">
+        <div className="flex items-center justify-between border-b border-[#2a2c29] pb-3.5">
+          <h2 className="text-lg font-bold text-[#f3f4f2]">Novo lançamento</h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Fechar modal"
-            className="rounded-xl p-1.5 text-[#637593] hover:bg-[#f4f7fc] hover:text-[#132348]"
+            className="rounded-xl p-1.5 text-[#737a72] transition-colors hover:bg-[#222421] hover:text-[#f3f4f2]"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
         {/* Caixa Agente IA */}
-        <div className="mt-4 rounded-2xl border border-[#1b52df]/25 bg-[#eaf0ff]/60 p-4">
+        <div className="mt-4 rounded-2xl border border-[#2e7d52]/60 bg-[#38b46e]/10 p-4">
           <div className="flex items-center justify-between gap-2">
             <label
               htmlFor="ai-tx-input"
-              className="flex items-center gap-1.5 text-xs font-bold text-[#1b52df]"
+              className="flex items-center gap-1.5 text-xs font-bold text-[#4ade80]"
             >
               <Sparkles className="h-3.5 w-3.5" />
               <span>Preencher com Agente IA</span>
             </label>
             {providerUsed && (
-              <span className="rounded-full bg-[#1b52df] px-2.5 py-0.5 text-[10px] font-semibold text-white">
+              <span className="rounded-full bg-[#38b46e] px-2.5 py-0.5 text-[10px] font-bold text-[#111210]">
                 {PROVIDER_LABELS[providerUsed]}
               </span>
             )}
@@ -321,7 +321,7 @@ export function NewTransactionModal({
                   ? 'Ouvindo... fale seu gasto agora'
                   : 'Ex: "Gastei 120 no mercado em 2x no cartão"'
               }
-              className="flex-1 rounded-xl border border-[#e2e9f4] bg-white px-3 py-2 text-sm text-[#132348] placeholder:text-[#637593] focus:border-[#1b52df] focus:outline-none"
+              className="flex-1 rounded-xl border border-[#2a2c29] bg-[#222421] px-3 py-2 text-sm text-[#f3f4f2] placeholder:text-[#737a72] focus:border-[#38b46e] focus:outline-none"
             />
             <div className="flex gap-2">
               <button
@@ -331,8 +331,8 @@ export function NewTransactionModal({
                 aria-label={isListening ? 'Parar gravação de voz' : 'Lançar por comando de voz'}
                 className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors sm:flex-none ${
                   isListening
-                    ? 'animate-pulse bg-rose-600 text-white hover:bg-rose-700'
-                    : 'border border-[#1b52df]/30 bg-white text-[#1b52df] hover:bg-[#eaf0ff]'
+                    ? 'animate-pulse bg-[#e05260] text-white hover:bg-[#c9414f]'
+                    : 'border border-[#38b46e]/50 bg-[#1a1b19] text-[#4ade80] hover:bg-[#38b46e]/15'
                 }`}
               >
                 {isListening ? (
@@ -351,7 +351,7 @@ export function NewTransactionModal({
                 type="button"
                 onClick={() => void handleParseWithAI()}
                 disabled={aiLoading}
-                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#1b52df] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#1644bd] disabled:opacity-60 sm:flex-none"
+                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#38b46e] px-4 py-2 text-xs font-bold text-[#111210] transition-colors hover:bg-[#2fa05f] disabled:opacity-60 sm:flex-none"
               >
                 {aiLoading ? (
                   <>
@@ -368,21 +368,21 @@ export function NewTransactionModal({
             </div>
           </div>
           {aiError && (
-            <p className="mt-2 text-xs font-medium text-rose-600">{aiError}</p>
+            <p className="mt-2 text-xs font-medium text-[#f06573]">{aiError}</p>
           )}
         </div>
 
         {/* Formulário manual */}
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
           {/* Tipo */}
-          <div className="grid grid-cols-2 gap-2 rounded-xl border border-[#e2e9f4] bg-[#f4f7fc] p-1">
+          <div className="grid grid-cols-2 gap-2 rounded-xl border border-[#2a2c29] bg-[#222421] p-1">
             <button
               type="button"
               onClick={() => setType('expense')}
-              className={`rounded-lg py-2 text-xs font-semibold transition-colors ${
+              className={`rounded-lg py-2 text-xs font-bold transition-colors ${
                 type === 'expense'
-                  ? 'bg-white text-rose-600 shadow-xs'
-                  : 'text-[#52627f]'
+                  ? 'bg-[#e05260] text-white shadow-xs'
+                  : 'text-[#9ca39b] hover:text-[#f3f4f2]'
               }`}
             >
               Despesa
@@ -393,10 +393,10 @@ export function NewTransactionModal({
                 setType('income');
                 if (paymentMethod === 'credit') setPaymentMethod('pix');
               }}
-              className={`rounded-lg py-2 text-xs font-semibold transition-colors ${
+              className={`rounded-lg py-2 text-xs font-bold transition-colors ${
                 type === 'income'
-                  ? 'bg-white text-emerald-600 shadow-xs'
-                  : 'text-[#52627f]'
+                  ? 'bg-[#38b46e] text-[#111210] shadow-xs'
+                  : 'text-[#9ca39b] hover:text-[#f3f4f2]'
               }`}
             >
               Receita
@@ -405,7 +405,7 @@ export function NewTransactionModal({
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#52627f]">
+              <label className="mb-1 block text-xs font-semibold text-[#9ca39b]">
                 Valor (R$)
               </label>
               <input
@@ -414,12 +414,12 @@ export function NewTransactionModal({
                 value={amountStr}
                 onChange={(e) => setAmountStr(e.target.value)}
                 placeholder="0,00"
-                className="w-full rounded-xl border border-[#e2e9f4] px-3 py-2 text-sm font-semibold text-[#132348] focus:border-[#1b52df] focus:outline-none"
+                className="w-full rounded-xl border border-[#2a2c29] bg-[#222421] px-3 py-2 text-sm font-semibold text-[#f3f4f2] placeholder:text-[#737a72] focus:border-[#38b46e] focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#52627f]">
+              <label className="mb-1 block text-xs font-semibold text-[#9ca39b]">
                 Data
               </label>
               <input
@@ -427,13 +427,13 @@ export function NewTransactionModal({
                 required
                 value={dateISO}
                 onChange={(e) => setDateISO(e.target.value)}
-                className="w-full rounded-xl border border-[#e2e9f4] px-3 py-2 text-sm text-[#132348] focus:border-[#1b52df] focus:outline-none"
+                className="w-full rounded-xl border border-[#2a2c29] bg-[#222421] px-3 py-2 text-sm text-[#f3f4f2] focus:border-[#38b46e] focus:outline-none"
               />
             </div>
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-semibold text-[#52627f]">
+            <label className="mb-1 block text-xs font-semibold text-[#9ca39b]">
               Descrição
             </label>
             <input
@@ -442,19 +442,19 @@ export function NewTransactionModal({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Ex: Supermercado Extra"
-              className="w-full rounded-xl border border-[#e2e9f4] px-3 py-2 text-sm text-[#132348] focus:border-[#1b52df] focus:outline-none"
+              className="w-full rounded-xl border border-[#2a2c29] bg-[#222421] px-3 py-2 text-sm text-[#f3f4f2] placeholder:text-[#737a72] focus:border-[#38b46e] focus:outline-none"
             />
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#52627f]">
+              <label className="mb-1 block text-xs font-semibold text-[#9ca39b]">
                 Categoria
               </label>
               <select
                 value={effectiveCategoryId}
                 onChange={(e) => setCategoryId(e.target.value)}
-                className="w-full rounded-xl border border-[#e2e9f4] px-3 py-2 text-sm text-[#132348] focus:border-[#1b52df] focus:outline-none"
+                className="w-full rounded-xl border border-[#2a2c29] bg-[#222421] px-3 py-2 text-sm text-[#f3f4f2] focus:border-[#38b46e] focus:outline-none"
               >
                 {availableCategories.map((cat) => (
                   <option key={cat.id} value={cat.id}>
@@ -465,7 +465,7 @@ export function NewTransactionModal({
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#52627f]">
+              <label className="mb-1 block text-xs font-semibold text-[#9ca39b]">
                 Forma de pagamento
               </label>
               <select
@@ -473,7 +473,7 @@ export function NewTransactionModal({
                 onChange={(e) =>
                   setPaymentMethod(e.target.value as PaymentMethod)
                 }
-                className="w-full rounded-xl border border-[#e2e9f4] px-3 py-2 text-sm text-[#132348] focus:border-[#1b52df] focus:outline-none"
+                className="w-full rounded-xl border border-[#2a2c29] bg-[#222421] px-3 py-2 text-sm text-[#f3f4f2] focus:border-[#38b46e] focus:outline-none"
               >
                 <option value="pix">Pix</option>
                 <option value="debit">Débito</option>
@@ -489,13 +489,13 @@ export function NewTransactionModal({
           {isCreditMode ? (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-xs font-semibold text-[#52627f]">
+                <label className="mb-1 block text-xs font-semibold text-[#9ca39b]">
                   Cartão de crédito
                 </label>
                 <select
                   value={creditCardId}
                   onChange={(e) => setCreditCardId(e.target.value)}
-                  className="w-full rounded-xl border border-[#e2e9f4] px-3 py-2 text-sm text-[#132348] focus:border-[#1b52df] focus:outline-none"
+                  className="w-full rounded-xl border border-[#2a2c29] bg-[#222421] px-3 py-2 text-sm text-[#f3f4f2] focus:border-[#38b46e] focus:outline-none"
                 >
                   {state.creditCards.map((card) => (
                     <option key={card.id} value={card.id}>
@@ -505,7 +505,7 @@ export function NewTransactionModal({
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-xs font-semibold text-[#52627f]">
+                <label className="mb-1 block text-xs font-semibold text-[#9ca39b]">
                   Parcelas
                 </label>
                 <input
@@ -518,20 +518,20 @@ export function NewTransactionModal({
                       Math.max(1, Number.parseInt(e.target.value, 10) || 1)
                     )
                   }
-                  className="w-full rounded-xl border border-[#e2e9f4] px-3 py-2 text-sm text-[#132348] focus:border-[#1b52df] focus:outline-none"
+                  className="w-full rounded-xl border border-[#2a2c29] bg-[#222421] px-3 py-2 text-sm text-[#f3f4f2] focus:border-[#38b46e] focus:outline-none"
                 />
               </div>
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:items-end">
               <div>
-                <label className="mb-1 block text-xs font-semibold text-[#52627f]">
+                <label className="mb-1 block text-xs font-semibold text-[#9ca39b]">
                   Conta
                 </label>
                 <select
                   value={accountId}
                   onChange={(e) => setAccountId(e.target.value)}
-                  className="w-full rounded-xl border border-[#e2e9f4] px-3 py-2 text-sm text-[#132348] focus:border-[#1b52df] focus:outline-none"
+                  className="w-full rounded-xl border border-[#2a2c29] bg-[#222421] px-3 py-2 text-sm text-[#f3f4f2] focus:border-[#38b46e] focus:outline-none"
                 >
                   {state.accounts.map((acc) => (
                     <option key={acc.id} value={acc.id}>
@@ -541,29 +541,33 @@ export function NewTransactionModal({
                 </select>
               </div>
 
-              <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-[#e2e9f4] px-3 py-2.5 text-sm text-[#132348]">
+              <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-[#2a2c29] bg-[#222421] px-3 py-2.5 text-sm text-[#f3f4f2]">
                 <input
                   type="checkbox"
                   checked={paid}
                   onChange={(e) => setPaid(e.target.checked)}
-                  className="h-4 w-4 accent-[#1b52df]"
+                  className="h-4 w-4 accent-[#38b46e]"
                 />
                 <span>{type === 'income' ? 'Já recebido' : 'Já pago'}</span>
               </label>
             </div>
           )}
 
-          <div className="flex justify-end gap-2 border-t border-[#e2e9f4] pt-4">
+          <div className="flex justify-end gap-2 border-t border-[#2a2c29] pt-4">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl border border-[#e2e9f4] px-4 py-2.5 text-xs font-semibold text-[#52627f] hover:bg-[#f4f7fc]"
+              className="rounded-xl border border-[#2a2c29] bg-[#222421] px-4 py-2.5 text-xs font-semibold text-[#9ca39b] transition-colors hover:text-[#f3f4f2]"
             >
               Cancelar
             </button>
             <button
               type="submit"
-              className="rounded-xl bg-[#1b52df] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#1644bd]"
+              className={`rounded-xl px-5 py-2.5 text-xs font-bold transition-colors ${
+                type === 'expense'
+                  ? 'bg-[#e05260] text-white hover:bg-[#c9414f]'
+                  : 'bg-[#38b46e] text-[#111210] hover:bg-[#2fa05f]'
+              }`}
             >
               Salvar lançamento
             </button>

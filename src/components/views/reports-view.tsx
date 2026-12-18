@@ -48,6 +48,11 @@ export function ReportsView({
   const maskValue = (cents: number) =>
     hideBalances ? 'R$ ••••••' : formatBRL(cents);
 
+  const categoryMap = useMemo(
+    () => new Map(state.categories.map((c) => [c.id, c])),
+    [state.categories]
+  );
+
   // Últimos 4 meses até o mês selecionado para o gráfico de barras
   const monthlyBarData = useMemo(() => {
     const offsets = [-3, -2, -1, 0];
@@ -66,18 +71,28 @@ export function ReportsView({
 
   // Dados para o gráfico de rosca
   const categoryPieData = useMemo(() => {
+    const totalExpenses = monthSummary.expenseCents;
     return monthSummary.byCategory
       .filter((item) => item.totalCents > 0)
-      .map((item) => ({
-        name: item.categoryName,
-        value: Math.round(item.totalCents / 100),
-        totalCents: item.totalCents,
-        color: item.color,
-        percentage: item.percentageOfExpenses,
-      }));
-  }, [monthSummary.byCategory]);
+      .map((item) => {
+        const cat = categoryMap.get(item.categoryId);
+        const exactPct =
+          totalExpenses > 0
+            ? ((item.totalCents / totalExpenses) * 100).toFixed(2)
+            : '0.00';
+        return {
+          categoryId: item.categoryId,
+          name: item.categoryName,
+          icon: cat?.icon ?? 'circle-ellipsis',
+          value: Math.round(item.totalCents / 100),
+          totalCents: item.totalCents,
+          color: item.color,
+          percentageStr: `${exactPct}%`,
+        };
+      });
+  }, [monthSummary.byCategory, monthSummary.expenseCents, categoryMap]);
 
-  // Lista completa de categorias de despesa com metas
+  // Lista completa de categorias de despesa com metas / limites de gastos
   const expenseCategoriesWithBudget = useMemo(() => {
     const summaryMap = new Map(
       monthSummary.byCategory.map((item) => [item.categoryId, item])
@@ -94,6 +109,7 @@ export function ReportsView({
         const summaryItem = summaryMap.get(cat.id);
         const spentCents = summaryItem?.totalCents ?? 0;
         const limitCents = budgetMap.get(cat.id) ?? 0;
+        const availableCents = Math.max(0, limitCents - spentCents);
         const pct =
           limitCents > 0
             ? Math.round((spentCents / limitCents) * 1000) / 10
@@ -102,11 +118,29 @@ export function ReportsView({
           category: cat,
           spentCents,
           limitCents,
+          availableCents,
           percentage: pct,
         };
       })
-      .sort((a, b) => b.spentCents - a.spentCents);
+      .sort((a, b) => b.limitCents - a.limitCents || b.spentCents - a.spentCents);
   }, [state.categories, state.budgets, monthSummary.byCategory, selectedMonth]);
+
+  const budgetTotals = useMemo(() => {
+    let totalLimitCents = 0;
+    let totalSpentWithinBudgetCents = 0;
+    for (const item of expenseCategoriesWithBudget) {
+      if (item.limitCents > 0) {
+        totalLimitCents += item.limitCents;
+        totalSpentWithinBudgetCents += item.spentCents;
+      }
+    }
+    const totalAvailableCents = totalLimitCents - totalSpentWithinBudgetCents;
+    return {
+      totalLimitCents,
+      totalSpentWithinBudgetCents,
+      totalAvailableCents,
+    };
+  }, [expenseCategoriesWithBudget]);
 
   const startEditingBudget = (categoryId: string, currentLimitCents: number) => {
     setEditingCatId(categoryId);
@@ -129,31 +163,31 @@ export function ReportsView({
       {/* Cabeçalho */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#132348]">
-            Relatórios e metas
+          <h1 className="text-2xl font-bold tracking-tight text-[#f3f4f2]">
+            Relatórios e limites
           </h1>
-          <p className="text-sm text-[#52627f]">
-            Evolução mensal, distribuição de gastos e orçamento por categoria.
+          <p className="text-sm text-[#9ca39b]">
+            Despesas por categoria, limites de gastos e balanço mensal.
           </p>
         </div>
 
-        <div className="inline-flex items-center self-start rounded-xl border border-[#e2e9f4] bg-white p-1">
+        <div className="inline-flex items-center self-start rounded-full border border-[#2a2c29] bg-[#1a1b19] p-1">
           <button
             type="button"
             onClick={() => onChangeMonth(shiftMonth(selectedMonth, -1))}
             aria-label="Mês anterior"
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-[#52627f] hover:bg-[#f4f7fc]"
+            className="flex h-8 w-8 items-center justify-center rounded-full text-[#9ca39b] transition-colors hover:bg-[#222421] hover:text-[#f3f4f2]"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
-          <span className="min-w-[136px] px-3 text-center text-sm font-semibold text-[#132348]">
+          <span className="min-w-[136px] px-3 text-center text-sm font-semibold text-[#f3f4f2]">
             {formatMonthLabel(selectedMonth)}
           </span>
           <button
             type="button"
             onClick={() => onChangeMonth(shiftMonth(selectedMonth, 1))}
             aria-label="Próximo mês"
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-[#52627f] hover:bg-[#f4f7fc]"
+            className="flex h-8 w-8 items-center justify-center rounded-full text-[#9ca39b] transition-colors hover:bg-[#222421] hover:text-[#f3f4f2]"
           >
             <ChevronRight className="h-4 w-4" />
           </button>
@@ -162,22 +196,120 @@ export function ReportsView({
 
       {/* Gráficos */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* Gráfico de Barras: Receitas vs Despesas */}
-        <section className="rounded-2xl border border-[#e2e9f4] bg-white p-5 lg:col-span-7">
-          <div className="mb-4 flex items-center justify-between">
-            <div>
-              <h2 className="text-base font-bold text-[#132348]">
-                Receitas vs Despesas
-              </h2>
-              <p className="text-xs text-[#637593]">Últimos 4 meses (em R$)</p>
+        {/* Gráfico de Rosca: Despesas por Categoria (estilo Organizze Dark) */}
+        <section className="rounded-2xl border border-[#2a2c29] bg-[#1a1b19] p-5 lg:col-span-5">
+          <div className="mb-4">
+            <h2 className="text-base font-bold text-[#f3f4f2]">
+              Despesas por categoria
+            </h2>
+            <p className="text-xs text-[#737a72]">
+              Distribuição em {formatMonthLabel(selectedMonth)}
+            </p>
+          </div>
+
+          {categoryPieData.length === 0 ? (
+            <div className="flex h-72 items-center justify-center text-sm text-[#737a72]">
+              Nenhuma despesa registrada neste mês.
             </div>
-            <div className="flex items-center gap-3 text-xs font-medium text-[#52627f]">
+          ) : (
+            <>
+              <div className="h-56 w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={categoryPieData}
+                      dataKey="value"
+                      nameKey="name"
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={60}
+                      outerRadius={90}
+                      paddingAngle={2}
+                      stroke="#1a1b19"
+                      strokeWidth={2}
+                    >
+                      {categoryPieData.map((entry) => (
+                        <Cell key={entry.categoryId} fill={entry.color} />
+                      ))}
+                    </Pie>
+                    <Tooltip
+                      formatter={(value) =>
+                        hideBalances
+                          ? 'R$ ••••••'
+                          : `R$ ${Number(value ?? 0).toLocaleString('pt-BR')}`
+                      }
+                      contentStyle={{
+                        backgroundColor: '#1a1b19',
+                        borderRadius: '12px',
+                        border: '1px solid #2a2c29',
+                        color: '#f3f4f2',
+                        fontSize: '12px',
+                      }}
+                      itemStyle={{ color: '#f3f4f2' }}
+                    />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+
+              {/* Lista de categorias com ícone circular colorido, valor e percentual + Total */}
+              <div className="mt-4 divide-y divide-[#2a2c29]">
+                {categoryPieData.map((item) => (
+                  <div
+                    key={item.categoryId}
+                    className="flex items-center justify-between gap-3 py-2.5"
+                  >
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <span
+                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
+                        style={{
+                          backgroundColor: `${item.color}22`,
+                          color: item.color,
+                        }}
+                      >
+                        <CategoryIcon icon={item.icon} />
+                      </span>
+                      <span className="truncate text-sm font-medium text-[#f3f4f2]">
+                        {item.name}
+                      </span>
+                    </div>
+                    <div className="shrink-0 text-right">
+                      <p className="text-sm font-bold text-[#f3f4f2]">
+                        {maskValue(item.totalCents)}
+                      </p>
+                      <p className="text-[11px] font-medium text-[#737a72]">
+                        {item.percentageStr}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+
+                <div className="flex items-center justify-between pt-3">
+                  <span className="text-sm font-bold text-[#9ca39b]">Total</span>
+                  <span className="text-base font-bold text-[#f06573]">
+                    {maskValue(monthSummary.expenseCents)}
+                  </span>
+                </div>
+              </div>
+            </>
+          )}
+        </section>
+
+        {/* Gráfico de Barras: Balanço (Receitas vs Despesas) */}
+        <section className="rounded-2xl border border-[#2a2c29] bg-[#1a1b19] p-5 lg:col-span-7">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-base font-bold text-[#f3f4f2]">
+                Balanço: Receitas vs Despesas
+              </h2>
+              <p className="text-xs text-[#737a72]">Últimos 4 meses (em R$)</p>
+            </div>
+            <div className="flex items-center gap-3 text-xs font-medium text-[#9ca39b]">
               <span className="flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-[#1b52df]" />
+                <span className="h-2.5 w-2.5 rounded-full bg-[#38b46e]" />
                 Receitas
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-[#F43F5E]" />
+                <span className="h-2.5 w-2.5 rounded-full bg-[#e05260]" />
                 Despesas
               </span>
             </div>
@@ -192,135 +324,86 @@ export function ReportsView({
                 <CartesianGrid
                   strokeDasharray="3 3"
                   vertical={false}
-                  stroke="#e2e9f4"
+                  stroke="#2a2c29"
                 />
                 <XAxis
                   dataKey="name"
-                  tick={{ fill: '#637593', fontSize: 12 }}
+                  tick={{ fill: '#9ca39b', fontSize: 12 }}
                   axisLine={false}
                   tickLine={false}
                 />
                 <YAxis
-                  tick={{ fill: '#637593', fontSize: 12 }}
+                  tick={{ fill: '#9ca39b', fontSize: 12 }}
                   axisLine={false}
                   tickLine={false}
                 />
                 <Tooltip
+                  cursor={{ fill: '#222421' }}
                   formatter={(value) =>
                     hideBalances
                       ? 'R$ ••••••'
                       : `R$ ${Number(value ?? 0).toLocaleString('pt-BR')}`
                   }
                   contentStyle={{
+                    backgroundColor: '#1a1b19',
                     borderRadius: '12px',
-                    border: '1px solid #e2e9f4',
+                    border: '1px solid #2a2c29',
+                    color: '#f3f4f2',
                     fontSize: '12px',
                   }}
+                  itemStyle={{ color: '#f3f4f2' }}
                 />
                 <Bar
                   dataKey="Receitas"
-                  fill="#1b52df"
+                  fill="#38b46e"
                   radius={[6, 6, 0, 0]}
-                  barSize={24}
+                  barSize={26}
                 />
                 <Bar
                   dataKey="Despesas"
-                  fill="#F43F5E"
+                  fill="#e05260"
                   radius={[6, 6, 0, 0]}
-                  barSize={24}
+                  barSize={26}
                 />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </section>
+      </div>
 
-        {/* Gráfico de Rosca: Gastos por Categoria */}
-        <section className="rounded-2xl border border-[#e2e9f4] bg-white p-5 lg:col-span-5">
-          <div className="mb-4">
-            <h2 className="text-base font-bold text-[#132348]">
-              Gastos por categoria
+      {/* Limites de gastos por categoria (estilo Organizze Dark) */}
+      <section className="rounded-2xl border border-[#2a2c29] bg-[#1a1b19] p-5">
+        <div className="mb-4 flex flex-col gap-3 border-b border-[#2a2c29] pb-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="text-base font-bold text-[#f3f4f2]">
+              Limites de gastos
             </h2>
-            <p className="text-xs text-[#637593]">
-              Distribuição em {formatMonthLabel(selectedMonth)}
+            <p className="text-xs text-[#737a72]">
+              Acompanhe quanto ainda tem disponível em cada categoria no mês.
             </p>
           </div>
 
-          {categoryPieData.length === 0 ? (
-            <div className="flex h-72 items-center justify-center text-sm text-[#637593]">
-              Nenhuma despesa registrada neste mês.
+          {budgetTotals.totalLimitCents > 0 && (
+            <div className="rounded-xl border border-[#2e7d52]/50 bg-[#38b46e]/10 px-4 py-2 text-left sm:text-right">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-[#9ca39b]">
+                Total disponível
+              </p>
+              <p
+                className={`text-base font-bold ${
+                  budgetTotals.totalAvailableCents >= 0
+                    ? 'text-[#4ade80]'
+                    : 'text-[#f06573]'
+                }`}
+              >
+                {maskValue(budgetTotals.totalAvailableCents)}
+              </p>
             </div>
-          ) : (
-            <>
-              <div className="h-56 w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie
-                      data={categoryPieData}
-                      dataKey="value"
-                      nameKey="name"
-                      cx="50%"
-                      cy="50%"
-                      innerRadius={56}
-                      outerRadius={88}
-                      paddingAngle={3}
-                    >
-                      {categoryPieData.map((entry) => (
-                        <Cell key={entry.name} fill={entry.color} />
-                      ))}
-                    </Pie>
-                    <Tooltip
-                      formatter={(value) =>
-                        hideBalances
-                          ? 'R$ ••••••'
-                          : `R$ ${Number(value ?? 0).toLocaleString('pt-BR')}`
-                      }
-                      contentStyle={{
-                        borderRadius: '12px',
-                        border: '1px solid #e2e9f4',
-                        fontSize: '12px',
-                      }}
-                    />
-                  </PieChart>
-                </ResponsiveContainer>
-              </div>
-              <div className="mt-2 grid grid-cols-2 gap-2">
-                {categoryPieData.slice(0, 6).map((item) => (
-                  <div
-                    key={item.name}
-                    className="flex items-center justify-between gap-2 text-xs"
-                  >
-                    <span className="flex items-center gap-1.5 truncate text-[#52627f]">
-                      <span
-                        className="h-2.5 w-2.5 shrink-0 rounded-full"
-                        style={{ backgroundColor: item.color }}
-                      />
-                      <span className="truncate">{item.name}</span>
-                    </span>
-                    <span className="font-semibold text-[#132348]">
-                      {item.percentage}%
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </>
           )}
-        </section>
-      </div>
-
-      {/* Metas / Orçamentos por categoria */}
-      <section className="rounded-2xl border border-[#e2e9f4] bg-white p-5">
-        <div className="mb-4 border-b border-[#e2e9f4] pb-3">
-          <h2 className="text-base font-bold text-[#132348]">
-            Orçamentos mensais por categoria
-          </h2>
-          <p className="text-xs text-[#637593]">
-            Defina tetos de gastos para acompanhar sua disciplina financeira.
-          </p>
         </div>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {expenseCategoriesWithBudget.map(
-            ({ category, spentCents, limitCents, percentage }) => {
+            ({ category, spentCents, limitCents, availableCents, percentage }) => {
               const isEditing = editingCatId === category.id;
               const isOver = limitCents > 0 && spentCents > limitCents;
               const barPct = limitCents > 0 ? Math.min(100, percentage) : 0;
@@ -328,28 +411,42 @@ export function ReportsView({
               return (
                 <div
                   key={category.id}
-                  className="rounded-xl border border-[#e2e9f4] bg-[#f4f7fc]/40 p-4"
+                  className="rounded-xl border border-[#2a2c29] bg-[#222421]/60 p-4"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2.5">
+                    <div className="flex min-w-0 items-center gap-2.5">
                       <span
-                        className="flex h-8 w-8 items-center justify-center rounded-lg"
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full"
                         style={{
-                          backgroundColor: `${category.color}18`,
+                          backgroundColor: `${category.color}22`,
                           color: category.color,
                         }}
                       >
                         <CategoryIcon icon={category.icon} />
                       </span>
-                      <div>
-                        <p className="text-sm font-semibold text-[#132348]">
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold text-[#f3f4f2]">
                           {category.name}
                         </p>
-                        <p className="text-xs text-[#637593]">
-                          Gasto: {maskValue(spentCents)}
-                          {limitCents > 0 &&
-                            ` de ${maskValue(limitCents)} (${percentage}%)`}
-                        </p>
+                        {limitCents > 0 ? (
+                          <p className="text-xs text-[#9ca39b]">
+                            Disponível{' '}
+                            <strong
+                              className={
+                                isOver ? 'text-[#f06573]' : 'text-[#4ade80]'
+                              }
+                            >
+                              {isOver
+                                ? `-${maskValue(spentCents - limitCents)}`
+                                : maskValue(availableCents)}
+                            </strong>{' '}
+                            / {maskValue(limitCents)}
+                          </p>
+                        ) : (
+                          <p className="text-xs text-[#737a72]">
+                            Gasto: {maskValue(spentCents)} • Sem limite definido
+                          </p>
+                        )}
                       </div>
                     </div>
 
@@ -360,13 +457,13 @@ export function ReportsView({
                           value={budgetInput}
                           onChange={(e) => setBudgetInput(e.target.value)}
                           placeholder="0,00"
-                          className="w-24 rounded-lg border border-[#1b52df] bg-white px-2 py-1 text-xs text-[#132348] focus:outline-none"
+                          className="w-24 rounded-lg border border-[#38b46e] bg-[#1a1b19] px-2 py-1 text-xs text-[#f3f4f2] focus:outline-none"
                         />
                         <button
                           type="button"
                           onClick={() => saveBudget(category.id)}
-                          aria-label="Salvar meta"
-                          className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#1b52df] text-white"
+                          aria-label="Salvar limite"
+                          className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#38b46e] text-[#111210] hover:bg-[#2fa05f]"
                         >
                           <Check className="h-3.5 w-3.5" />
                         </button>
@@ -377,28 +474,32 @@ export function ReportsView({
                         onClick={() =>
                           startEditingBudget(category.id, limitCents)
                         }
-                        className="inline-flex items-center gap-1 rounded-lg border border-[#e2e9f4] bg-white px-2.5 py-1 text-xs font-medium text-[#52627f] hover:border-[#1b52df]/40 hover:text-[#1b52df]"
+                        className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#2a2c29] bg-[#1a1b19] px-2.5 py-1 text-xs font-medium text-[#9ca39b] transition-colors hover:border-[#38b46e]/50 hover:text-[#4ade80]"
                       >
                         <Pencil className="h-3 w-3" />
-                        <span>{limitCents > 0 ? 'Editar' : 'Definir meta'}</span>
+                        <span>{limitCents > 0 ? 'Editar' : 'Definir limite'}</span>
                       </button>
                     )}
                   </div>
 
                   {limitCents > 0 && (
                     <div className="mt-3">
-                      <div className="h-2 w-full overflow-hidden rounded-full bg-[#e2e9f4]">
+                      <div className="h-2 w-full overflow-hidden rounded-full bg-[#111210]">
                         <div
                           className="h-full rounded-full transition-all"
                           style={{
                             width: `${barPct}%`,
                             backgroundColor: isOver
-                              ? '#EF4444'
+                              ? '#e05260'
                               : percentage > 80
-                                ? '#F59E0B'
-                                : category.color,
+                                ? '#f59e0b'
+                                : '#38b46e',
                           }}
                         />
+                      </div>
+                      <div className="mt-1.5 flex items-center justify-between text-[11px] text-[#737a72]">
+                        <span>Gasto: {maskValue(spentCents)}</span>
+                        <span>{percentage}% usado</span>
                       </div>
                     </div>
                   )}

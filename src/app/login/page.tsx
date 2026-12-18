@@ -5,11 +5,11 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   ArrowLeft,
-  BarChart3,
   CheckCircle2,
   Lock,
   Mail,
   ShieldCheck,
+  TrendingUp,
   User as UserIcon,
 } from 'lucide-react';
 import {
@@ -102,18 +102,18 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-[#f4f7fc] px-4 py-10">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-[#111210] px-4 py-10 text-[#f3f4f2]">
       <div className="w-full max-w-[440px]">
         <div className="mb-6 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-[12px] bg-[#1b52df] text-white shadow-sm">
-              <BarChart3 className="h-5 w-5" />
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#38b46e] text-[#111210] shadow-sm shadow-[#38b46e]/20">
+              <TrendingUp className="h-5 w-5" />
             </div>
             <div>
-              <p className="text-[16px] font-bold leading-tight text-[#132348]">
+              <p className="text-[16px] font-bold leading-tight text-[#f3f4f2]">
                 Isabelle Finanças
               </p>
-              <p className="text-[10px] font-bold tracking-wider text-[#52627f]">
+              <p className="text-[10px] font-bold tracking-wider text-[#9ca39b]">
                 CONTROLE PESSOAL
               </p>
             </div>
@@ -121,37 +121,37 @@ export default function LoginPage() {
 
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#e2e9f4] bg-white px-3 py-1.5 text-[12px] font-semibold text-[#52627f] hover:bg-[#eaf0ff] hover:text-[#1b52df]"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#2a2c29] bg-[#1a1b19] px-3 py-1.5 text-[12px] font-semibold text-[#9ca39b] transition-colors hover:border-[#38b46e]/50 hover:text-[#4ade80]"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Voltar ao app
           </Link>
         </div>
 
-        <div className="rounded-[20px] border border-[#e2e9f4] bg-white p-6 shadow-sm sm:p-7">
+        <div className="rounded-2xl border border-[#2a2c29] bg-[#1a1b19] p-6 shadow-xl sm:p-7">
           {loggedEmail ? (
             <div className="space-y-4">
-              <div className="flex items-center gap-3 rounded-[14px] bg-[#eaf0ff] p-4">
-                <CheckCircle2 className="h-5 w-5 shrink-0 text-[#1b52df]" />
+              <div className="flex items-center gap-3 rounded-xl border border-[#38b46e]/30 bg-[#38b46e]/10 p-4">
+                <CheckCircle2 className="h-5 w-5 shrink-0 text-[#4ade80]" />
                 <div>
-                  <p className="text-[13px] font-bold text-[#132348]">
+                  <p className="text-[13px] font-bold text-[#f3f4f2]">
                     Sessão ativa e isolada
                   </p>
-                  <p className="text-[12px] text-[#52627f]">{loggedEmail}</p>
+                  <p className="text-[12px] text-[#9ca39b]">{loggedEmail}</p>
                 </div>
               </div>
 
               <div className="flex flex-col gap-2.5 sm:flex-row">
                 <Link
                   href="/"
-                  className="flex flex-1 items-center justify-center rounded-[12px] bg-[#1b52df] px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-[#1542b8]"
+                  className="flex flex-1 items-center justify-center rounded-xl bg-[#38b46e] px-4 py-2.5 text-[13px] font-semibold text-[#111210] transition-colors hover:bg-[#2fa05f]"
                 >
                   Ir para meu painel
                 </Link>
                 <button
                   type="button"
                   onClick={handleSignOut}
-                  className="rounded-[12px] border border-[#e2e9f4] px-4 py-2.5 text-[13px] font-semibold text-[#52627f] hover:bg-[#f4f7fc]"
+                  className="rounded-xl border border-[#2a2c29] bg-[#222421] px-4 py-2.5 text-[13px] font-semibold text-[#9ca39b] transition-colors hover:text-[#f3f4f2]"
                 >
                   Trocar conta
                 </button>
@@ -160,16 +160,16 @@ export default function LoginPage() {
           ) : (
             <>
               <div className="mb-5">
-                <h1 className="text-[20px] font-bold text-[#132348]">
+                <h1 className="text-[20px] font-bold text-[#f3f4f2]">
                   {mode === 'login' ? 'Entrar na sua conta' : 'Criar conta gratuita'}
                 </h1>
-                <p className="mt-1 text-[13px] text-[#52627f]">
+                <p className="mt-1 text-[13px] text-[#9ca39b]">
                   Cada pessoa tem seu próprio espaço financeiro privado e sincronizado
                   entre celular e computador.
                 </p>
               </div>
 
-              <div className="mb-5 grid grid-cols-2 rounded-[12px] bg-[#f4f7fc] p-1">
+              <div className="mb-5 grid grid-cols-2 rounded-xl border border-[#2a2c29] bg-[#222421] p-1">
                 <button
                   type="button"
                   onClick={() => {
@@ -177,10 +177,10 @@ export default function LoginPage() {
                     setError(null);
                     setMessage(null);
                   }}
-                  className={`rounded-[9px] py-2 text-[13px] font-semibold transition ${
+                  className={`rounded-lg py-2 text-[13px] font-semibold transition ${
                     mode === 'login'
-                      ? 'bg-white text-[#1b52df] shadow-xs'
-                      : 'text-[#52627f] hover:text-[#132348]'
+                      ? 'bg-[#38b46e] text-[#111210] shadow-xs'
+                      : 'text-[#9ca39b] hover:text-[#f3f4f2]'
                   }`}
                 >
                   Entrar
@@ -192,10 +192,10 @@ export default function LoginPage() {
                     setError(null);
                     setMessage(null);
                   }}
-                  className={`rounded-[9px] py-2 text-[13px] font-semibold transition ${
+                  className={`rounded-lg py-2 text-[13px] font-semibold transition ${
                     mode === 'signup'
-                      ? 'bg-white text-[#1b52df] shadow-xs'
-                      : 'text-[#52627f] hover:text-[#132348]'
+                      ? 'bg-[#38b46e] text-[#111210] shadow-xs'
+                      : 'text-[#9ca39b] hover:text-[#f3f4f2]'
                   }`}
                 >
                   Criar conta
@@ -203,13 +203,13 @@ export default function LoginPage() {
               </div>
 
               {!supabaseConfigured && (
-                <div className="mb-4 rounded-[12px] border border-amber-200 bg-amber-50 p-3 text-[12px] text-amber-900">
-                  <p className="font-semibold">Ambiente em Modo Demonstração</p>
-                  <p className="mt-0.5 text-amber-800">
+                <div className="mb-4 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-[12px] text-amber-200">
+                  <p className="font-semibold text-amber-300">Ambiente em Modo Demonstração</p>
+                  <p className="mt-0.5 text-amber-200/80">
                     Para liberar logins isolados entre família e amigos, configure{' '}
-                    <code className="font-mono">NEXT_PUBLIC_SUPABASE_URL</code> e{' '}
-                    <code className="font-mono">NEXT_PUBLIC_SUPABASE_ANON_KEY</code> na
-                    Vercel (ou no <code className="font-mono">.env.local</code>).
+                    <code className="font-mono text-amber-300">NEXT_PUBLIC_SUPABASE_URL</code> e{' '}
+                    <code className="font-mono text-amber-300">NEXT_PUBLIC_SUPABASE_ANON_KEY</code> na
+                    Vercel (ou no <code className="font-mono text-amber-300">.env.local</code>).
                   </p>
                 </div>
               )}
@@ -217,46 +217,46 @@ export default function LoginPage() {
               <form onSubmit={handleSubmit} className="space-y-4">
                 {mode === 'signup' && (
                   <div>
-                    <label className="mb-1.5 block text-[12px] font-semibold text-[#132348]">
+                    <label className="mb-1.5 block text-[12px] font-semibold text-[#9ca39b]">
                       Nome
                     </label>
                     <div className="relative">
-                      <UserIcon className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#637593]" />
+                      <UserIcon className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#737a72]" />
                       <input
                         type="text"
                         required
                         value={fullName}
                         onChange={(e) => setFullName(e.target.value)}
                         placeholder="Ex: Tia Ana"
-                        className="w-full rounded-[11px] border border-[#e2e9f4] bg-white py-2.5 pr-3 pl-9 text-[13px] text-[#132348] outline-none focus:border-[#1b52df]"
+                        className="w-full rounded-xl border border-[#2a2c29] bg-[#222421] py-2.5 pr-3 pl-9 text-[13px] text-[#f3f4f2] placeholder:text-[#737a72] outline-none focus:border-[#38b46e]"
                       />
                     </div>
                   </div>
                 )}
 
                 <div>
-                  <label className="mb-1.5 block text-[12px] font-semibold text-[#132348]">
+                  <label className="mb-1.5 block text-[12px] font-semibold text-[#9ca39b]">
                     E-mail
                   </label>
                   <div className="relative">
-                    <Mail className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#637593]" />
+                    <Mail className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#737a72]" />
                     <input
                       type="email"
                       required
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="seuemail@exemplo.com"
-                      className="w-full rounded-[11px] border border-[#e2e9f4] bg-white py-2.5 pr-3 pl-9 text-[13px] text-[#132348] outline-none focus:border-[#1b52df]"
+                      className="w-full rounded-xl border border-[#2a2c29] bg-[#222421] py-2.5 pr-3 pl-9 text-[13px] text-[#f3f4f2] placeholder:text-[#737a72] outline-none focus:border-[#38b46e]"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-[12px] font-semibold text-[#132348]">
+                  <label className="mb-1.5 block text-[12px] font-semibold text-[#9ca39b]">
                     Senha
                   </label>
                   <div className="relative">
-                    <Lock className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#637593]" />
+                    <Lock className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#737a72]" />
                     <input
                       type="password"
                       required
@@ -264,19 +264,19 @@ export default function LoginPage() {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="Mínimo 6 caracteres"
-                      className="w-full rounded-[11px] border border-[#e2e9f4] bg-white py-2.5 pr-3 pl-9 text-[13px] text-[#132348] outline-none focus:border-[#1b52df]"
+                      className="w-full rounded-xl border border-[#2a2c29] bg-[#222421] py-2.5 pr-3 pl-9 text-[13px] text-[#f3f4f2] placeholder:text-[#737a72] outline-none focus:border-[#38b46e]"
                     />
                   </div>
                 </div>
 
                 {error && (
-                  <p className="rounded-[10px] bg-red-50 px-3 py-2 text-[12px] font-medium text-red-700">
+                  <p className="rounded-xl border border-[#e05260]/30 bg-[#e05260]/10 px-3 py-2 text-[12px] font-medium text-[#f06573]">
                     {error}
                   </p>
                 )}
 
                 {message && (
-                  <p className="rounded-[10px] bg-emerald-50 px-3 py-2 text-[12px] font-medium text-emerald-700">
+                  <p className="rounded-xl border border-[#38b46e]/30 bg-[#38b46e]/10 px-3 py-2 text-[12px] font-medium text-[#4ade80]">
                     {message}
                   </p>
                 )}
@@ -284,7 +284,7 @@ export default function LoginPage() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full rounded-[12px] bg-[#1b52df] py-2.5 text-[13px] font-bold text-white transition hover:bg-[#1542b8] disabled:opacity-60"
+                  className="w-full rounded-xl bg-[#38b46e] py-2.5 text-[13px] font-bold text-[#111210] transition hover:bg-[#2fa05f] disabled:opacity-60"
                 >
                   {loading
                     ? 'Aguarde...'
@@ -294,8 +294,8 @@ export default function LoginPage() {
                 </button>
               </form>
 
-              <div className="mt-5 flex items-center gap-2 border-t border-[#e2e9f4] pt-4 text-[11px] text-[#637593]">
-                <ShieldCheck className="h-4 w-4 shrink-0 text-[#1b52df]" />
+              <div className="mt-5 flex items-center gap-2 border-t border-[#2a2c29] pt-4 text-[11px] text-[#737a72]">
+                <ShieldCheck className="h-4 w-4 shrink-0 text-[#4ade80]" />
                 <span>
                   Dados protegidos com isolamento por usuário (Row Level Security).
                 </span>
@@ -303,7 +303,7 @@ export default function LoginPage() {
 
               <Link
                 href="/"
-                className="mt-3 flex w-full items-center justify-center rounded-[11px] border border-[#e2e9f4] py-2 text-[12px] font-semibold text-[#52627f] hover:bg-[#f4f7fc]"
+                className="mt-3 flex w-full items-center justify-center rounded-xl border border-[#38b46e]/50 py-2 text-[12px] font-semibold text-[#4ade80] transition-colors hover:bg-[#38b46e]/10"
               >
                 Testar agora em Modo Demonstração
               </Link>

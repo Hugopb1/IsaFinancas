@@ -34,7 +34,7 @@ const ACCOUNT_TYPE_LABELS: Record<Account['type'], string> = {
   investment: 'Investimentos',
 };
 
-const COLOR_PRESETS = ['#1b52df', '#820AD1', '#EC7000', '#10B981', '#EC4899', '#132348'];
+const COLOR_PRESETS = ['#38b46e', '#820AD1', '#EC7000', '#3B82F6', '#e05260', '#F59E0B'];
 
 export function AccountsView({
   state,
@@ -50,7 +50,7 @@ export function AccountsView({
   const [accInstitution, setAccInstitution] = useState('');
   const [accType, setAccType] = useState<Account['type']>('checking');
   const [accBalance, setAccBalance] = useState('0,00');
-  const [accColor, setAccColor] = useState('#1b52df');
+  const [accColor, setAccColor] = useState('#38b46e');
 
   const [showCardForm, setShowCardForm] = useState(false);
   const [cardName, setCardName] = useState('');
@@ -102,10 +102,10 @@ export function AccountsView({
       {/* Cabeçalho */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#132348]">
+          <h1 className="text-2xl font-bold tracking-tight text-[#f3f4f2]">
             Contas e cartões
           </h1>
-          <p className="text-sm text-[#52627f]">
+          <p className="text-sm text-[#9ca39b]">
             Saldos bancários e faturas referentes a {formatMonthLabel(selectedMonth)}.
           </p>
         </div>
@@ -114,9 +114,9 @@ export function AccountsView({
           <button
             type="button"
             onClick={onOpenImport}
-            className="inline-flex items-center justify-center gap-1.5 self-start rounded-xl border border-[#e2e9f4] bg-white px-3.5 py-2 text-xs font-semibold text-[#132348] transition-colors hover:border-[#1b52df]/40 hover:bg-[#eaf0ff]/60 hover:text-[#1b52df] sm:self-auto"
+            className="inline-flex items-center justify-center gap-1.5 self-start rounded-xl border border-[#38b46e]/60 bg-[#1a1b19] px-3.5 py-2 text-xs font-semibold text-[#4ade80] transition-colors hover:bg-[#38b46e]/15 sm:self-auto"
           >
-            <Upload className="h-4 w-4 text-[#1b52df]" />
+            <Upload className="h-4 w-4" />
             <span>Importar extrato CSV/OFX</span>
           </button>
         )}
@@ -126,13 +126,13 @@ export function AccountsView({
       <section className="space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Landmark className="h-5 w-5 text-[#1b52df]" />
-            <h2 className="text-lg font-bold text-[#132348]">Contas bancárias</h2>
+            <Landmark className="h-5 w-5 text-[#4ade80]" />
+            <h2 className="text-lg font-bold text-[#f3f4f2]">Contas bancárias</h2>
           </div>
           <button
             type="button"
             onClick={() => setShowAccountForm((prev) => !prev)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#eaf0ff] px-3.5 py-2 text-xs font-semibold text-[#1b52df] transition-colors hover:bg-[#dce6ff]"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#38b46e]/60 bg-[#38b46e]/10 px-3.5 py-2 text-xs font-semibold text-[#4ade80] transition-colors hover:bg-[#38b46e]/20"
           >
             {showAccountForm ? (
               <>
@@ -151,14 +151,14 @@ export function AccountsView({
         {showAccountForm && (
           <form
             onSubmit={handleCreateAccount}
-            className="rounded-2xl border border-[#1b52df]/30 bg-white p-5 shadow-xs"
+            className="rounded-2xl border border-[#38b46e]/40 bg-[#1a1b19] p-5"
           >
-            <h3 className="mb-4 text-sm font-bold text-[#132348]">
+            <h3 className="mb-4 text-sm font-bold text-[#f3f4f2]">
               Adicionar nova conta
             </h3>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <div>
-                <label className="mb-1 block text-xs font-semibold text-[#52627f]">
+                <label className="mb-1 block text-xs font-semibold text-[#9ca39b]">
                   Nome da conta
                 </label>
                 <input
@@ -167,11 +167,11 @@ export function AccountsView({
                   value={accName}
                   onChange={(e) => setAccName(e.target.value)}
                   placeholder="Ex: Conta Inter"
-                  className="w-full rounded-xl border border-[#e2e9f4] px-3 py-2 text-sm text-[#132348] focus:border-[#1b52df] focus:outline-none"
+                  className="w-full rounded-xl border border-[#2a2c29] bg-[#222421] px-3 py-2 text-sm text-[#f3f4f2] placeholder:text-[#737a72] focus:border-[#38b46e] focus:outline-none"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-semibold text-[#52627f]">
+                <label className="mb-1 block text-xs font-semibold text-[#9ca39b]">
                   Instituição
                 </label>
                 <input
@@ -179,17 +179,17 @@ export function AccountsView({
                   value={accInstitution}
                   onChange={(e) => setAccInstitution(e.target.value)}
                   placeholder="Ex: Banco Inter"
-                  className="w-full rounded-xl border border-[#e2e9f4] px-3 py-2 text-sm text-[#132348] focus:border-[#1b52df] focus:outline-none"
+                  className="w-full rounded-xl border border-[#2a2c29] bg-[#222421] px-3 py-2 text-sm text-[#f3f4f2] placeholder:text-[#737a72] focus:border-[#38b46e] focus:outline-none"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-semibold text-[#52627f]">
+                <label className="mb-1 block text-xs font-semibold text-[#9ca39b]">
                   Tipo
                 </label>
                 <select
                   value={accType}
                   onChange={(e) => setAccType(e.target.value as Account['type'])}
-                  className="w-full rounded-xl border border-[#e2e9f4] px-3 py-2 text-sm text-[#132348] focus:border-[#1b52df] focus:outline-none"
+                  className="w-full rounded-xl border border-[#2a2c29] bg-[#222421] px-3 py-2 text-sm text-[#f3f4f2] focus:border-[#38b46e] focus:outline-none"
                 >
                   <option value="checking">Conta corrente</option>
                   <option value="savings">Poupança</option>
@@ -198,7 +198,7 @@ export function AccountsView({
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-xs font-semibold text-[#52627f]">
+                <label className="mb-1 block text-xs font-semibold text-[#9ca39b]">
                   Saldo inicial (R$)
                 </label>
                 <input
@@ -206,14 +206,14 @@ export function AccountsView({
                   value={accBalance}
                   onChange={(e) => setAccBalance(e.target.value)}
                   placeholder="0,00"
-                  className="w-full rounded-xl border border-[#e2e9f4] px-3 py-2 text-sm text-[#132348] focus:border-[#1b52df] focus:outline-none"
+                  className="w-full rounded-xl border border-[#2a2c29] bg-[#222421] px-3 py-2 text-sm text-[#f3f4f2] placeholder:text-[#737a72] focus:border-[#38b46e] focus:outline-none"
                 />
               </div>
             </div>
 
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <span className="text-xs font-semibold text-[#52627f]">Cor:</span>
+                <span className="text-xs font-semibold text-[#9ca39b]">Cor:</span>
                 {COLOR_PRESETS.map((c) => (
                   <button
                     key={c}
@@ -221,7 +221,7 @@ export function AccountsView({
                     onClick={() => setAccColor(c)}
                     className={`h-6 w-6 rounded-full border-2 transition-transform ${
                       accColor === c
-                        ? 'scale-110 border-[#132348]'
+                        ? 'scale-110 border-[#f3f4f2]'
                         : 'border-transparent'
                     }`}
                     style={{ backgroundColor: c }}
@@ -231,7 +231,7 @@ export function AccountsView({
               </div>
               <button
                 type="submit"
-                className="rounded-xl bg-[#1b52df] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1644bd]"
+                className="rounded-xl bg-[#38b46e] px-4 py-2 text-xs font-bold text-[#111210] transition-colors hover:bg-[#2fa05f]"
               >
                 Salvar conta
               </button>
@@ -243,12 +243,12 @@ export function AccountsView({
           {state.accounts.map((acc) => (
             <div
               key={acc.id}
-              className="rounded-2xl border border-[#e2e9f4] bg-white p-5 transition-shadow hover:shadow-xs"
+              className="rounded-2xl border border-[#2a2c29] bg-[#1a1b19] p-5 transition-colors hover:border-[#38b46e]/40"
             >
               <div className="flex items-start justify-between">
                 <div className="flex items-center gap-3">
                   <span
-                    className="flex h-10 w-10 items-center justify-center rounded-xl text-white"
+                    className="flex h-10 w-10 items-center justify-center rounded-full text-white"
                     style={{ backgroundColor: acc.color }}
                   >
                     {acc.type === 'wallet' ? (
@@ -258,21 +258,21 @@ export function AccountsView({
                     )}
                   </span>
                   <div>
-                    <p className="text-sm font-bold text-[#132348]">{acc.name}</p>
-                    <p className="text-xs text-[#637593]">
+                    <p className="text-sm font-bold text-[#f3f4f2]">{acc.name}</p>
+                    <p className="text-xs text-[#737a72]">
                       {acc.institution} • {ACCOUNT_TYPE_LABELS[acc.type]}
                     </p>
                   </div>
                 </div>
               </div>
 
-              <div className="mt-5 border-t border-[#e2e9f4] pt-3">
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-[#637593]">
+              <div className="mt-5 border-t border-[#2a2c29] pt-3">
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-[#737a72]">
                   Saldo atual
                 </p>
                 <p
                   className={`mt-0.5 text-xl font-bold ${
-                    acc.balanceCents >= 0 ? 'text-[#132348]' : 'text-rose-600'
+                    acc.balanceCents >= 0 ? 'text-[#4ade80]' : 'text-[#f06573]'
                   }`}
                 >
                   {maskValue(acc.balanceCents)}
@@ -287,15 +287,15 @@ export function AccountsView({
       <section className="space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <CreditCardIcon className="h-5 w-5 text-[#1b52df]" />
-            <h2 className="text-lg font-bold text-[#132348]">
+            <CreditCardIcon className="h-5 w-5 text-[#4ade80]" />
+            <h2 className="text-lg font-bold text-[#f3f4f2]">
               Cartões de crédito
             </h2>
           </div>
           <button
             type="button"
             onClick={() => setShowCardForm((prev) => !prev)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#eaf0ff] px-3.5 py-2 text-xs font-semibold text-[#1b52df] transition-colors hover:bg-[#dce6ff]"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#38b46e]/60 bg-[#38b46e]/10 px-3.5 py-2 text-xs font-semibold text-[#4ade80] transition-colors hover:bg-[#38b46e]/20"
           >
             {showCardForm ? (
               <>
@@ -314,14 +314,14 @@ export function AccountsView({
         {showCardForm && (
           <form
             onSubmit={handleCreateCard}
-            className="rounded-2xl border border-[#1b52df]/30 bg-white p-5 shadow-xs"
+            className="rounded-2xl border border-[#38b46e]/40 bg-[#1a1b19] p-5"
           >
-            <h3 className="mb-4 text-sm font-bold text-[#132348]">
+            <h3 className="mb-4 text-sm font-bold text-[#f3f4f2]">
               Adicionar novo cartão de crédito
             </h3>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
               <div className="lg:col-span-2">
-                <label className="mb-1 block text-xs font-semibold text-[#52627f]">
+                <label className="mb-1 block text-xs font-semibold text-[#9ca39b]">
                   Nome do cartão
                 </label>
                 <input
@@ -330,11 +330,11 @@ export function AccountsView({
                   value={cardName}
                   onChange={(e) => setCardName(e.target.value)}
                   placeholder="Ex: Inter Black"
-                  className="w-full rounded-xl border border-[#e2e9f4] px-3 py-2 text-sm text-[#132348] focus:border-[#1b52df] focus:outline-none"
+                  className="w-full rounded-xl border border-[#2a2c29] bg-[#222421] px-3 py-2 text-sm text-[#f3f4f2] placeholder:text-[#737a72] focus:border-[#38b46e] focus:outline-none"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-semibold text-[#52627f]">
+                <label className="mb-1 block text-xs font-semibold text-[#9ca39b]">
                   Bandeira
                 </label>
                 <select
@@ -342,7 +342,7 @@ export function AccountsView({
                   onChange={(e) =>
                     setCardBrand(e.target.value as CreditCard['brand'])
                   }
-                  className="w-full rounded-xl border border-[#e2e9f4] px-3 py-2 text-sm text-[#132348] focus:border-[#1b52df] focus:outline-none"
+                  className="w-full rounded-xl border border-[#2a2c29] bg-[#222421] px-3 py-2 text-sm text-[#f3f4f2] focus:border-[#38b46e] focus:outline-none"
                 >
                   <option value="mastercard">Mastercard</option>
                   <option value="visa">Visa</option>
@@ -351,7 +351,7 @@ export function AccountsView({
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-xs font-semibold text-[#52627f]">
+                <label className="mb-1 block text-xs font-semibold text-[#9ca39b]">
                   Limite (R$)
                 </label>
                 <input
@@ -359,12 +359,12 @@ export function AccountsView({
                   value={cardLimit}
                   onChange={(e) => setCardLimit(e.target.value)}
                   placeholder="5000,00"
-                  className="w-full rounded-xl border border-[#e2e9f4] px-3 py-2 text-sm text-[#132348] focus:border-[#1b52df] focus:outline-none"
+                  className="w-full rounded-xl border border-[#2a2c29] bg-[#222421] px-3 py-2 text-sm text-[#f3f4f2] placeholder:text-[#737a72] focus:border-[#38b46e] focus:outline-none"
                 />
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-[#52627f]">
+                  <label className="mb-1 block text-xs font-semibold text-[#9ca39b]">
                     Fecha dia
                   </label>
                   <input
@@ -373,11 +373,11 @@ export function AccountsView({
                     max={31}
                     value={cardClosingDay}
                     onChange={(e) => setCardClosingDay(e.target.value)}
-                    className="w-full rounded-xl border border-[#e2e9f4] px-2.5 py-2 text-sm text-[#132348] focus:border-[#1b52df] focus:outline-none"
+                    className="w-full rounded-xl border border-[#2a2c29] bg-[#222421] px-2.5 py-2 text-sm text-[#f3f4f2] focus:border-[#38b46e] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-[#52627f]">
+                  <label className="mb-1 block text-xs font-semibold text-[#9ca39b]">
                     Vence dia
                   </label>
                   <input
@@ -386,7 +386,7 @@ export function AccountsView({
                     max={31}
                     value={cardDueDay}
                     onChange={(e) => setCardDueDay(e.target.value)}
-                    className="w-full rounded-xl border border-[#e2e9f4] px-2.5 py-2 text-sm text-[#132348] focus:border-[#1b52df] focus:outline-none"
+                    className="w-full rounded-xl border border-[#2a2c29] bg-[#222421] px-2.5 py-2 text-sm text-[#f3f4f2] focus:border-[#38b46e] focus:outline-none"
                   />
                 </div>
               </div>
@@ -394,7 +394,7 @@ export function AccountsView({
 
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <span className="text-xs font-semibold text-[#52627f]">Cor:</span>
+                <span className="text-xs font-semibold text-[#9ca39b]">Cor:</span>
                 {COLOR_PRESETS.map((c) => (
                   <button
                     key={c}
@@ -402,7 +402,7 @@ export function AccountsView({
                     onClick={() => setCardColor(c)}
                     className={`h-6 w-6 rounded-full border-2 transition-transform ${
                       cardColor === c
-                        ? 'scale-110 border-[#132348]'
+                        ? 'scale-110 border-[#f3f4f2]'
                         : 'border-transparent'
                     }`}
                     style={{ backgroundColor: c }}
@@ -412,7 +412,7 @@ export function AccountsView({
               </div>
               <button
                 type="submit"
-                className="rounded-xl bg-[#1b52df] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1644bd]"
+                className="rounded-xl bg-[#38b46e] px-4 py-2 text-xs font-bold text-[#111210] transition-colors hover:bg-[#2fa05f]"
               >
                 Salvar cartão
               </button>
@@ -426,62 +426,62 @@ export function AccountsView({
             return (
               <div
                 key={card.cardId}
-                className="rounded-2xl border border-[#e2e9f4] bg-white p-5"
+                className="rounded-2xl border border-[#2a2c29] bg-[#1a1b19] p-5"
               >
                 <div className="flex items-start justify-between">
                   <div className="flex items-center gap-3">
                     <span
-                      className="flex h-10 w-10 items-center justify-center rounded-xl text-white"
+                      className="flex h-10 w-10 items-center justify-center rounded-full text-white"
                       style={{ backgroundColor: card.color }}
                     >
                       <CreditCardIcon className="h-5 w-5" />
                     </span>
                     <div>
-                      <p className="text-sm font-bold text-[#132348]">
+                      <p className="text-sm font-bold text-[#f3f4f2]">
                         {card.cardName}
                       </p>
-                      <p className="text-xs uppercase text-[#637593]">
+                      <p className="text-xs uppercase text-[#737a72]">
                         {card.brand} • Fecha dia {card.closingDay} • Vence dia{' '}
                         {card.dueDay}
                       </p>
                     </div>
                   </div>
-                  <span className="rounded-lg bg-[#f4f7fc] px-2.5 py-1 text-xs font-semibold text-[#52627f]">
+                  <span className="rounded-lg bg-[#222421] px-2.5 py-1 text-xs font-semibold text-[#9ca39b]">
                     {card.usagePercentage.toFixed(1)}% usado
                   </span>
                 </div>
 
                 <div className="mt-5 grid grid-cols-2 gap-4">
                   <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-wide text-[#637593]">
+                    <p className="text-[11px] font-semibold uppercase tracking-wide text-[#737a72]">
                       Fatura atual
                     </p>
-                    <p className="mt-0.5 text-lg font-bold text-[#132348]">
+                    <p className="mt-0.5 text-lg font-bold text-[#f06573]">
                       {maskValue(card.invoiceCents)}
                     </p>
                   </div>
                   <div className="text-right">
-                    <p className="text-[11px] font-semibold uppercase tracking-wide text-[#637593]">
+                    <p className="text-[11px] font-semibold uppercase tracking-wide text-[#737a72]">
                       Limite disponível
                     </p>
-                    <p className="mt-0.5 text-lg font-bold text-emerald-600">
+                    <p className="mt-0.5 text-lg font-bold text-[#4ade80]">
                       {maskValue(card.availableLimitCents)}
                     </p>
                   </div>
                 </div>
 
                 <div className="mt-3">
-                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#f4f7fc]">
+                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#222421]">
                     <div
                       className="h-full rounded-full transition-all"
                       style={{
                         width: `${pct}%`,
                         backgroundColor:
-                          pct > 85 ? '#EF4444' : card.color,
+                          pct > 85 ? '#e05260' : card.color,
                       }}
                     />
                   </div>
-                  <p className="mt-1.5 text-right text-[11px] text-[#637593]">
+                  <p className="mt-1.5 text-right text-[11px] text-[#737a72]">
                     Limite total: {maskValue(card.limitCents)}
                   </p>
                 </div>

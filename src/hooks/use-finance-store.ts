@@ -74,14 +74,11 @@ export function useFinanceStore() {
 
   const formatSyncError = useCallback((err: { code?: string; message?: string } | null): string => {
     if (!err) return 'Erro desconhecido ao sincronizar.';
-    if (
-      err.code === '42P01' ||
-      err.code === 'PGRST205' ||
-      err.message?.includes('user_finance_state')
-    ) {
-      return 'Tabela user_finance_state não existe no Supabase. Rode o arquivo supabase/schema.sql no SQL Editor do Supabase.';
+    const detail = [err.code, err.message].filter(Boolean).join(' — ');
+    if (err.code === '42P01' || err.code === 'PGRST205') {
+      return `Tabela user_finance_state ainda não visível na API do Supabase (${detail}). Rode "NOTIFY pgrst, 'reload schema';" no SQL Editor.`;
     }
-    return err.message || 'Erro ao sincronizar com o Supabase.';
+    return detail || 'Erro ao sincronizar com o Supabase.';
   }, []);
 
   // Hidratação inicial do localStorage
