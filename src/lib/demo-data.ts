@@ -2,6 +2,18 @@ import type { FinanceState } from '@/types/finance';
 
 export const DEFAULT_MONTH = '2026-11';
 
+export function getTodayLocalISO(): string {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+export function getCurrentMonthKey(): string {
+  return getTodayLocalISO().slice(0, 7);
+}
+
 export const INITIAL_DEMO_STATE: FinanceState = {
   userName: 'Marina',
   accounts: [

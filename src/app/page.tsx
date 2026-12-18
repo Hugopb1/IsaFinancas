@@ -9,6 +9,7 @@ import { ReportsView } from '@/components/views/reports-view';
 import { NewTransactionModal } from '@/components/modals/new-transaction-modal';
 import { AiAssistantModal } from '@/components/modals/ai-assistant-modal';
 import { AccountSettingsModal } from '@/components/modals/account-settings-modal';
+import { ImportStatementModal } from '@/components/modals/import-statement-modal';
 import { useFinanceStore } from '@/hooks/use-finance-store';
 
 export default function HomePage() {
@@ -17,6 +18,7 @@ export default function HomePage() {
   const [newTxOpen, setNewTxOpen] = useState(false);
   const [aiModalOpen, setAiModalOpen] = useState(false);
   const [accountModalOpen, setAccountModalOpen] = useState(false);
+  const [importModalOpen, setImportModalOpen] = useState(false);
 
   const pendingCount = store.state.transactions.filter(
     (tx) => tx.competenceMonth === store.selectedMonth && !tx.paid
@@ -59,6 +61,7 @@ export default function HomePage() {
             onTogglePaid={store.togglePaid}
             onDeleteTransaction={store.deleteTransaction}
             onOpenNewTransaction={() => setNewTxOpen(true)}
+            onOpenImport={() => setImportModalOpen(true)}
           />
         )}
 
@@ -70,6 +73,7 @@ export default function HomePage() {
             hideBalances={store.hideBalances}
             onAddAccount={store.addAccount}
             onAddCreditCard={store.addCreditCard}
+            onOpenImport={() => setImportModalOpen(true)}
           />
         )}
 
@@ -120,6 +124,15 @@ export default function HomePage() {
           onSignUp={store.signUp}
           onSignOut={store.signOut}
           onResetDemoData={store.resetDemoData}
+        />
+      )}
+
+      {importModalOpen && (
+        <ImportStatementModal
+          open={importModalOpen}
+          onClose={() => setImportModalOpen(false)}
+          state={store.state}
+          onImportBatch={store.addTransactionsBatch}
         />
       )}
     </>

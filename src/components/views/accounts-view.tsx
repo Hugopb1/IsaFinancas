@@ -5,6 +5,7 @@ import {
   CreditCard as CreditCardIcon,
   Landmark,
   Plus,
+  Upload,
   Wallet,
   X,
 } from 'lucide-react';
@@ -23,6 +24,7 @@ interface AccountsViewProps {
   hideBalances: boolean;
   onAddAccount: (input: Omit<Account, 'id'>) => void;
   onAddCreditCard: (input: Omit<CreditCard, 'id'>) => void;
+  onOpenImport?: () => void;
 }
 
 const ACCOUNT_TYPE_LABELS: Record<Account['type'], string> = {
@@ -41,6 +43,7 @@ export function AccountsView({
   hideBalances,
   onAddAccount,
   onAddCreditCard,
+  onOpenImport,
 }: AccountsViewProps) {
   const [showAccountForm, setShowAccountForm] = useState(false);
   const [accName, setAccName] = useState('');
@@ -97,13 +100,26 @@ export function AccountsView({
   return (
     <div className="space-y-8">
       {/* Cabeçalho */}
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-[#132348]">
-          Contas e cartões
-        </h1>
-        <p className="text-sm text-[#52627f]">
-          Saldos bancários e faturas referentes a {formatMonthLabel(selectedMonth)}.
-        </p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-[#132348]">
+            Contas e cartões
+          </h1>
+          <p className="text-sm text-[#52627f]">
+            Saldos bancários e faturas referentes a {formatMonthLabel(selectedMonth)}.
+          </p>
+        </div>
+
+        {onOpenImport && (
+          <button
+            type="button"
+            onClick={onOpenImport}
+            className="inline-flex items-center justify-center gap-1.5 self-start rounded-xl border border-[#e2e9f4] bg-white px-3.5 py-2 text-xs font-semibold text-[#132348] transition-colors hover:border-[#1b52df]/40 hover:bg-[#eaf0ff]/60 hover:text-[#1b52df] sm:self-auto"
+          >
+            <Upload className="h-4 w-4 text-[#1b52df]" />
+            <span>Importar extrato CSV/OFX</span>
+          </button>
+        )}
       </div>
 
       {/* Seção Contas */}

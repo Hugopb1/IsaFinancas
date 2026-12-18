@@ -9,6 +9,7 @@ import {
   Plus,
   Search,
   Trash2,
+  Upload,
 } from 'lucide-react';
 import type { FinanceState } from '@/types/finance';
 import {
@@ -26,6 +27,7 @@ interface TransactionsViewProps {
   onTogglePaid: (txId: string) => void;
   onDeleteTransaction: (txId: string) => void;
   onOpenNewTransaction: () => void;
+  onOpenImport?: () => void;
 }
 
 type TypeFilter = 'all' | 'income' | 'expense';
@@ -38,6 +40,7 @@ export function TransactionsView({
   onTogglePaid,
   onDeleteTransaction,
   onOpenNewTransaction,
+  onOpenImport,
 }: TransactionsViewProps) {
   const [search, setSearch] = useState('');
   const [typeFilter, setTypeFilter] = useState<TypeFilter>('all');
@@ -125,6 +128,17 @@ export function TransactionsView({
               <ChevronRight className="h-4 w-4" />
             </button>
           </div>
+
+          {onOpenImport && (
+            <button
+              type="button"
+              onClick={onOpenImport}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#e2e9f4] bg-white px-3.5 py-2 text-sm font-semibold text-[#132348] transition-colors hover:border-[#1b52df]/40 hover:bg-[#eaf0ff]/60 hover:text-[#1b52df]"
+            >
+              <Upload className="h-4 w-4 text-[#1b52df]" />
+              <span>Importar extrato CSV/OFX</span>
+            </button>
+          )}
 
           <button
             type="button"

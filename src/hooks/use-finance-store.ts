@@ -17,6 +17,7 @@ import {
 import {
   createFreshUserState,
   DEFAULT_MONTH,
+  getCurrentMonthKey,
 } from '@/lib/demo-data';
 import {
   createSupabaseBrowserClient,
@@ -74,6 +75,7 @@ export function useFinanceStore() {
     let cancelled = false;
     queueMicrotask(() => {
       if (cancelled) return;
+      setSelectedMonth(getCurrentMonthKey());
       try {
         const rawState = localStorage.getItem(STORAGE_STATE_KEY);
         if (rawState) {
@@ -281,6 +283,28 @@ export function useFinanceStore() {
     });
   }, []);
 
+  const addTransactionsBatch = useCallback((inputs: CreateTransactionInput[]) => {
+    if (inputs.length === 0) return;
+    setState((prev) => {
+      const allCreated: Transaction[] = [];
+      let nextAccounts = prev.accounts;
+      for (const input of inputs) {
+        const created = createTransactionsFromInput(input, prev.creditCards);
+        for (const tx of created) {
+          allCreated.push(tx);
+          if (tx.paid) {
+            nextAccounts = applyAccountDelta(nextAccounts, tx, 1);
+          }
+        }
+      }
+      return {
+        ...prev,
+        accounts: nextAccounts,
+        transactions: [...allCreated, ...prev.transactions],
+      };
+    });
+  }, []);
+
   const togglePaid = useCallback((transactionId: string) => {
     setState((prev) => {
       const target = prev.transactions.find((t) => t.id === transactionId);
@@ -386,7 +410,7 @@ export function useFinanceStore() {
 
   const resetDemoData = useCallback(() => {
     setState((prev) => createFreshUserState(prev.userName || 'Você'));
-    setSelectedMonth(DEFAULT_MONTH);
+    setSelectedMonth(getCurrentMonthKey());
   }, []);
 
   const signIn = useCallback(
@@ -451,6 +475,7 @@ export function useFinanceStore() {
     syncStatus,
     supabaseConfigured,
     addTransaction,
+    addTransactionsBatch,
     togglePaid,
     deleteTransaction,
     addAccount,

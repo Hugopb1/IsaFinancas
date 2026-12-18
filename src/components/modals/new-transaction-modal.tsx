@@ -1,7 +1,7 @@
 'use client';
 
-import { useMemo, useState } from 'react';
-import { Loader2, Sparkles, X } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Loader2, Mic, MicOff, Sparkles, X } from 'lucide-react';
 import type {
   AIProviderId,
   AIRouteResponse,
@@ -14,6 +14,42 @@ import {
   parseBRLInputToCents,
   type CreateTransactionInput,
 } from '@/lib/finance-utils';
+import { getTodayLocalISO } from '@/lib/demo-data';
+
+interface SpeechRecognitionAlternativeLike {
+  transcript: string;
+}
+
+interface SpeechRecognitionResultLike {
+  isFinal: boolean;
+  0: SpeechRecognitionAlternativeLike;
+}
+
+interface SpeechRecognitionEventLike {
+  results: ArrayLike<SpeechRecognitionResultLike>;
+}
+
+interface SpeechRecognitionErrorEventLike {
+  error: string;
+}
+
+interface SpeechRecognitionInstanceLike {
+  lang: string;
+  continuous: boolean;
+  interimResults: boolean;
+  onresult: ((event: SpeechRecognitionEventLike) => void) | null;
+  onerror: ((event: SpeechRecognitionErrorEventLike) => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+}
+
+type SpeechRecognitionConstructorLike = new () => SpeechRecognitionInstanceLike;
+
+interface WindowWithSpeechRecognition extends Window {
+  SpeechRecognition?: SpeechRecognitionConstructorLike;
+  webkitSpeechRecognition?: SpeechRecognitionConstructorLike;
+}
 
 interface NewTransactionModalProps {
   open: boolean;
@@ -31,20 +67,10 @@ const PROVIDER_LABELS: Record<AIProviderId, string> = {
   local: 'Parser Local',
 };
 
-function getDefaultDateForMonth(month: string): string {
-  const today = new Date();
-  const currentMonth = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
-  if (month === currentMonth) {
-    return `${currentMonth}-${String(today.getDate()).padStart(2, '0')}`;
-  }
-  return `${month}-15`;
-}
-
 export function NewTransactionModal({
   open,
   onClose,
   state,
-  selectedMonth,
   aiKeys,
   onSubmit,
 }: NewTransactionModalProps) {
@@ -52,6 +78,8 @@ export function NewTransactionModal({
   const [aiLoading, setAiLoading] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
   const [providerUsed, setProviderUsed] = useState<AIProviderId | null>(null);
+  const [isListening, setIsListening] = useState(false);
+  const recognitionRef = useRef<SpeechRecognitionInstanceLike | null>(null);
 
   const [type, setType] = useState<'income' | 'expense'>('expense');
   const [amountStr, setAmountStr] = useState('');
@@ -65,10 +93,19 @@ export function NewTransactionModal({
     () => state.creditCards[0]?.id ?? ''
   );
   const [installments, setInstallments] = useState(1);
-  const [dateISO, setDateISO] = useState(() =>
-    getDefaultDateForMonth(selectedMonth)
-  );
+  const [dateISO, setDateISO] = useState(() => getTodayLocalISO());
   const [paid, setPaid] = useState(true);
+
+  useEffect(() => {
+    return () => {
+      try {
+        recognitionRef.current?.stop();
+      } catch {
+        // Ignora erro ao encerrar microfone
+      }
+      recognitionRef.current = null;
+    };
+  }, []);
 
   const availableCategories = useMemo(
     () => state.categories.filter((c) => c.type === type),
@@ -81,10 +118,10 @@ export function NewTransactionModal({
 
   if (!open) return null;
 
-  const handleParseWithAI = async () => {
-    const text = aiPrompt.trim();
+  const handleParseWithAI = async (overrideText?: string) => {
+    const text = (overrideText ?? aiPrompt).trim();
     if (text.length < 2) {
-      setAiError('Digite uma frase como: "Gastei 120 no mercado em 2x no cartão Nubank".');
+      setAiError('Digite ou fale uma frase como: "Gastei 120 no mercado em 2x no cartão".');
       return;
     }
 
@@ -97,7 +134,7 @@ export function NewTransactionModal({
         body: JSON.stringify({
           text,
           userKeys: aiKeys,
-          referenceDateISO: getDefaultDateForMonth(selectedMonth),
+          referenceDateISO: getTodayLocalISO(),
         }),
       });
 
@@ -142,6 +179,73 @@ export function NewTransactionModal({
       );
     } finally {
       setAiLoading(false);
+    }
+  };
+
+  const toggleVoiceInput = () => {
+    setAiError(null);
+
+    if (isListening) {
+      try {
+        recognitionRef.current?.stop();
+      } catch {
+        // Ignora
+      }
+      setIsListening(false);
+      return;
+    }
+
+    if (typeof window === 'undefined') return;
+    const w = window as WindowWithSpeechRecognition;
+    const SpeechRecognitionCtor = w.SpeechRecognition ?? w.webkitSpeechRecognition;
+
+    if (!SpeechRecognitionCtor) {
+      setAiError(
+        'Seu navegador não suporta comando de voz direto. Use o Chrome/Edge ou o microfone do teclado do celular.'
+      );
+      return;
+    }
+
+    const recognition = new SpeechRecognitionCtor();
+    recognition.lang = 'pt-BR';
+    recognition.continuous = false;
+    recognition.interimResults = true;
+
+    let latestTranscript = '';
+
+    recognition.onresult = (event) => {
+      let combined = '';
+      for (let i = 0; i < event.results.length; i++) {
+        combined += event.results[i][0].transcript;
+      }
+      latestTranscript = combined.trim();
+      setAiPrompt(latestTranscript);
+    };
+
+    recognition.onerror = (event) => {
+      setIsListening(false);
+      if (event.error === 'not-allowed') {
+        setAiError('Permissão do microfone negada. Libere o microfone no navegador e tente novamente.');
+      } else if (event.error !== 'aborted' && event.error !== 'no-speech') {
+        setAiError('Não consegui ouvir o áudio. Tente novamente.');
+      }
+    };
+
+    recognition.onend = () => {
+      setIsListening(false);
+      recognitionRef.current = null;
+      if (latestTranscript.length >= 2) {
+        void handleParseWithAI(latestTranscript);
+      }
+    };
+
+    recognitionRef.current = recognition;
+    setIsListening(true);
+    try {
+      recognition.start();
+    } catch {
+      setIsListening(false);
+      setAiError('Não foi possível iniciar o microfone.');
     }
   };
 
@@ -209,30 +313,59 @@ export function NewTransactionModal({
               onKeyDown={(e) => {
                 if (e.key === 'Enter') {
                   e.preventDefault();
-                  handleParseWithAI();
+                  void handleParseWithAI();
                 }
               }}
-              placeholder='Ex: "Gastei 120 no mercado em 2x no cartão Nubank"'
+              placeholder={
+                isListening
+                  ? 'Ouvindo... fale seu gasto agora'
+                  : 'Ex: "Gastei 120 no mercado em 2x no cartão"'
+              }
               className="flex-1 rounded-xl border border-[#e2e9f4] bg-white px-3 py-2 text-sm text-[#132348] placeholder:text-[#637593] focus:border-[#1b52df] focus:outline-none"
             />
-            <button
-              type="button"
-              onClick={handleParseWithAI}
-              disabled={aiLoading}
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#1b52df] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#1644bd] disabled:opacity-60"
-            >
-              {aiLoading ? (
-                <>
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  <span>Interpretando...</span>
-                </>
-              ) : (
-                <>
-                  <Sparkles className="h-3.5 w-3.5" />
-                  <span>Preencher</span>
-                </>
-              )}
-            </button>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={toggleVoiceInput}
+                disabled={aiLoading}
+                aria-label={isListening ? 'Parar gravação de voz' : 'Lançar por comando de voz'}
+                className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors sm:flex-none ${
+                  isListening
+                    ? 'animate-pulse bg-rose-600 text-white hover:bg-rose-700'
+                    : 'border border-[#1b52df]/30 bg-white text-[#1b52df] hover:bg-[#eaf0ff]'
+                }`}
+              >
+                {isListening ? (
+                  <>
+                    <MicOff className="h-3.5 w-3.5" />
+                    <span>Ouvindo...</span>
+                  </>
+                ) : (
+                  <>
+                    <Mic className="h-3.5 w-3.5" />
+                    <span>Falar</span>
+                  </>
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleParseWithAI()}
+                disabled={aiLoading}
+                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#1b52df] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#1644bd] disabled:opacity-60 sm:flex-none"
+              >
+                {aiLoading ? (
+                  <>
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    <span>Interpretando...</span>
+                  </>
+                ) : (
+                  <>
+                    <Sparkles className="h-3.5 w-3.5" />
+                    <span>Preencher</span>
+                  </>
+                )}
+              </button>
+            </div>
           </div>
           {aiError && (
             <p className="mt-2 text-xs font-medium text-rose-600">{aiError}</p>
