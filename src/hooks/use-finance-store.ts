@@ -431,6 +431,53 @@ export function useFinanceStore() {
     });
   }, []);
 
+  const toggleSplitPaid = useCallback((transactionId: string, splitId: string) => {
+    setState((prev) => ({
+      ...prev,
+      transactions: prev.transactions.map((tx) => {
+        if (tx.id !== transactionId || !tx.splits?.length) return tx;
+        return {
+          ...tx,
+          splits: tx.splits.map((split) =>
+            split.id === splitId ? { ...split, paid: !split.paid } : split
+          ),
+        };
+      }),
+    }));
+  }, []);
+
+  const markPersonSplitsPaid = useCallback(
+    (personName: string, month?: string) => {
+      const normalizedTarget = personName.trim().toLowerCase();
+      if (!normalizedTarget) return;
+
+      setState((prev) => ({
+        ...prev,
+        transactions: prev.transactions.map((tx) => {
+          if (!tx.splits?.length) return tx;
+          if (month && tx.competenceMonth !== month) return tx;
+
+          const hasMatch = tx.splits.some(
+            (split) =>
+              !split.paid &&
+              split.personName.trim().toLowerCase() === normalizedTarget
+          );
+          if (!hasMatch) return tx;
+
+          return {
+            ...tx,
+            splits: tx.splits.map((split) =>
+              split.personName.trim().toLowerCase() === normalizedTarget
+                ? { ...split, paid: true }
+                : split
+            ),
+          };
+        }),
+      }));
+    },
+    []
+  );
+
   const addAccount = useCallback((input: Omit<Account, 'id'>) => {
     const newAccount: Account = {
       ...input,
@@ -567,6 +614,8 @@ export function useFinanceStore() {
     addTransactionsBatch,
     togglePaid,
     deleteTransaction,
+    toggleSplitPaid,
+    markPersonSplitsPaid,
     addAccount,
     addCreditCard,
     updateBudget,

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { AppShell, type NavTab } from '@/components/app-shell';
 import { DashboardView } from '@/components/views/dashboard-view';
 import { TransactionsView } from '@/components/views/transactions-view';
+import { SplitsView } from '@/components/views/splits-view';
 import { AccountsView } from '@/components/views/accounts-view';
 import { ReportsView } from '@/components/views/reports-view';
 import { NewTransactionModal } from '@/components/modals/new-transaction-modal';
@@ -49,6 +50,8 @@ export default function HomePage() {
             onNavigate={setActiveTab}
             onOpenAiAssistant={() => setAiModalOpen(true)}
             onOpenNewTransaction={() => setNewTxOpen(true)}
+            onOpenImport={() => setImportModalOpen(true)}
+            onOpenSplits={() => setActiveTab('splits')}
           />
         )}
 
@@ -62,6 +65,18 @@ export default function HomePage() {
             onDeleteTransaction={store.deleteTransaction}
             onOpenNewTransaction={() => setNewTxOpen(true)}
             onOpenImport={() => setImportModalOpen(true)}
+          />
+        )}
+
+        {activeTab === 'splits' && (
+          <SplitsView
+            state={store.state}
+            selectedMonth={store.selectedMonth}
+            onChangeMonth={store.setSelectedMonth}
+            hideBalances={store.hideBalances}
+            onToggleSplitPaid={store.toggleSplitPaid}
+            onMarkPersonSplitsPaid={store.markPersonSplitsPaid}
+            onOpenNewTransaction={() => setNewTxOpen(true)}
           />
         )}
 

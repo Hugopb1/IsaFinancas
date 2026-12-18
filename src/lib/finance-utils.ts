@@ -172,6 +172,7 @@ export interface CreateTransactionInput {
   paymentMethod: PaymentMethod;
   paid?: boolean;
   installments?: number;
+  splits?: Array<{ personName: string; amountCents: number; paid?: boolean }>;
   notes?: string;
 }
 
@@ -195,6 +196,14 @@ export function createTransactionsFromInput(
     ? getCardInvoiceMonth(input.dateISO, card.closingDay)
     : input.dateISO.slice(0, 7);
 
+  const cleanedSplits = (input.splits ?? [])
+    .map((s) => ({
+      personName: s.personName.trim(),
+      amountCents: Math.round(s.amountCents),
+      paid: Boolean(s.paid),
+    }))
+    .filter((s) => s.personName.length > 0 && s.amountCents > 0);
+
   if (totalInstallments === 1) {
     return [
       {
@@ -209,6 +218,15 @@ export function createTransactionsFromInput(
         creditCardId: input.creditCardId,
         paymentMethod: input.paymentMethod,
         paid: input.paid ?? input.paymentMethod !== 'credit',
+        splits:
+          cleanedSplits.length > 0
+            ? cleanedSplits.map((s) => ({
+                id: generateId(),
+                personName: s.personName,
+                amountCents: s.amountCents,
+                paid: s.paid,
+              }))
+            : undefined,
         notes: input.notes?.trim() || undefined,
         createdAt: nowISO,
       },
@@ -217,6 +235,10 @@ export function createTransactionsFromInput(
 
   const installmentAmounts = splitInstallments(input.amountCents, totalInstallments);
   const installmentGroupId = generateId();
+  const splitInstallmentsMap = cleanedSplits.map((s) => ({
+    ...s,
+    perInstallment: splitInstallments(s.amountCents, totalInstallments),
+  }));
 
   return installmentAmounts.map((amountCents, index) => ({
     id: generateId(),
@@ -233,6 +255,15 @@ export function createTransactionsFromInput(
     installmentGroupId,
     installmentNumber: index + 1,
     totalInstallments,
+    splits:
+      splitInstallmentsMap.length > 0
+        ? splitInstallmentsMap.map((s) => ({
+            id: generateId(),
+            personName: s.personName,
+            amountCents: s.perInstallment[index],
+            paid: index === 0 ? s.paid : false,
+          }))
+        : undefined,
     notes: input.notes?.trim() || undefined,
     createdAt: nowISO,
   }));

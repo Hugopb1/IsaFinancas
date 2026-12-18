@@ -12,10 +12,11 @@ import {
   Sparkles,
   TrendingUp,
   UserCircle2,
+  Users,
 } from 'lucide-react';
 import type { SyncStatus } from '@/hooks/use-finance-store';
 
-export type NavTab = 'dashboard' | 'transactions' | 'accounts' | 'reports';
+export type NavTab = 'dashboard' | 'transactions' | 'splits' | 'reports' | 'accounts';
 
 interface AppShellProps {
   activeTab: NavTab;
@@ -45,8 +46,14 @@ const NAV_ITEMS: Array<{
   {
     id: 'transactions',
     label: 'Lançamentos',
-    mobileLabel: 'Lançamentos',
+    mobileLabel: 'Extrato',
     icon: ArrowLeftRight,
+  },
+  {
+    id: 'splits',
+    label: 'Cobranças',
+    mobileLabel: 'Cobrar',
+    icon: Users,
   },
   {
     id: 'reports',
@@ -341,14 +348,17 @@ export function AppShell({
         type="button"
         onClick={onOpenNewTransaction}
         aria-label="Novo lançamento"
-        className="fixed bottom-20 right-4 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-[#e05260] text-white shadow-lg shadow-[#e05260]/35 transition-transform hover:bg-[#c9414f] active:scale-95 lg:hidden"
+        className="fixed bottom-24 right-4 z-30 flex h-13 w-13 items-center justify-center rounded-full bg-[#e05260] text-white shadow-lg shadow-[#e05260]/35 transition-transform hover:bg-[#c9414f] active:scale-95 lg:hidden"
       >
-        <Plus className="h-7 w-7" />
+        <Plus className="h-6 w-6" />
       </button>
 
-      {/* Barra inferior fixa Mobile (<lg) */}
-      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-[#262825] bg-[#161715]/95 px-2 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
-        <div className="mx-auto flex h-16 max-w-md items-center justify-around">
+      {/* Dock flutuante em pílula Mobile (<lg) */}
+      <nav
+        aria-label="Navegação principal"
+        className="pointer-events-none fixed inset-x-0 bottom-4 z-30 flex justify-center px-3 pb-[env(safe-area-inset-bottom)] lg:hidden"
+      >
+        <div className="pointer-events-auto flex w-full max-w-[404px] items-center justify-between gap-1 rounded-full border border-[#2a2c29] bg-[#1a1b19]/95 p-1.5 shadow-2xl shadow-black/60 backdrop-blur-md">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;
@@ -357,24 +367,17 @@ export function AppShell({
                 key={item.id}
                 type="button"
                 onClick={() => onTabChange(item.id)}
-                className={`flex flex-col items-center gap-1 px-2 py-1 text-[11px] font-medium transition-colors ${
-                  active ? 'text-[#38b46e]' : 'text-[#737a72] hover:text-[#9ca39b]'
+                className={`flex flex-1 flex-col items-center justify-center gap-0.5 rounded-full py-2 text-[10px] font-semibold transition-all ${
+                  active
+                    ? 'bg-[#38b46e] text-[#111210] shadow-sm shadow-[#38b46e]/30'
+                    : 'text-[#737a72] hover:text-[#f3f4f2]'
                 }`}
               >
-                <Icon className="h-5 w-5" />
-                <span>{item.mobileLabel}</span>
+                <Icon className="h-4 w-4" />
+                <span className="leading-none">{item.mobileLabel}</span>
               </button>
             );
           })}
-
-          <button
-            type="button"
-            onClick={onOpenAccountSettings}
-            className="flex flex-col items-center gap-1 px-2 py-1 text-[11px] font-medium text-[#737a72] transition-colors hover:text-[#9ca39b]"
-          >
-            <UserCircle2 className="h-5 w-5" />
-            <span>Conta</span>
-          </button>
         </div>
       </nav>
     </div>

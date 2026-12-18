@@ -32,6 +32,13 @@ export interface Category {
   icon: string;
 }
 
+export interface TransactionSplit {
+  id: string;
+  personName: string;
+  amountCents: number;
+  paid: boolean;
+}
+
 export interface Transaction {
   id: string;
   type: TransactionType;
@@ -47,6 +54,7 @@ export interface Transaction {
   installmentGroupId?: string;
   installmentNumber?: number;
   totalInstallments?: number;
+  splits?: TransactionSplit[];
   notes?: string;
   createdAt: string;
 }

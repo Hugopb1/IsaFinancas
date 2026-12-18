@@ -1,7 +1,17 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Loader2, Mic, MicOff, Sparkles, X } from 'lucide-react';
+import {
+  Divide,
+  Loader2,
+  Mic,
+  MicOff,
+  Plus,
+  Sparkles,
+  Trash2,
+  Users,
+  X,
+} from 'lucide-react';
 import type {
   AIProviderId,
   AIRouteResponse,
@@ -11,6 +21,7 @@ import type {
   PaymentMethod,
 } from '@/types/finance';
 import {
+  formatBRL,
   parseBRLInputToCents,
   type CreateTransactionInput,
 } from '@/lib/finance-utils';
@@ -95,6 +106,24 @@ export function NewTransactionModal({
   const [installments, setInstallments] = useState(1);
   const [dateISO, setDateISO] = useState(() => getTodayLocalISO());
   const [paid, setPaid] = useState(true);
+  const [enableSplits, setEnableSplits] = useState(false);
+  const [splitRows, setSplitRows] = useState<
+    Array<{ id: string; personName: string; amountStr: string }>
+  >([{ id: 'split_1', personName: '', amountStr: '' }]);
+
+  const knownPeople = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const tx of state.transactions) {
+      if (!tx.splits?.length) continue;
+      for (const s of tx.splits) {
+        const key = s.personName.trim().toLowerCase();
+        if (key && !map.has(key)) {
+          map.set(key, s.personName.trim());
+        }
+      }
+    }
+    return Array.from(map.values()).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  }, [state.transactions]);
 
   useEffect(() => {
     return () => {
@@ -249,12 +278,74 @@ export function NewTransactionModal({
     }
   };
 
+  const handleToggleSplits = (checked: boolean) => {
+    setEnableSplits(checked);
+    if (checked && splitRows.length === 0) {
+      setSplitRows([
+        { id: `split_${Date.now()}`, personName: '', amountStr: '' },
+      ]);
+    }
+  };
+
+  const handleAddSplitRow = () => {
+    setSplitRows((prev) => [
+      ...prev,
+      {
+        id: `split_${Date.now()}_${prev.length + 1}`,
+        personName: '',
+        amountStr: '',
+      },
+    ]);
+  };
+
+  const handleRemoveSplitRow = (rowId: string) => {
+    setSplitRows((prev) => {
+      const next = prev.filter((row) => row.id !== rowId);
+      if (next.length === 0) {
+        return [{ id: `split_${Date.now()}`, personName: '', amountStr: '' }];
+      }
+      return next;
+    });
+  };
+
+  const handleUpdateSplitRow = (
+    rowId: string,
+    field: 'personName' | 'amountStr',
+    value: string
+  ) => {
+    setSplitRows((prev) =>
+      prev.map((row) => (row.id === rowId ? { ...row, [field]: value } : row))
+    );
+  };
+
+  const handleDivideEqually = () => {
+    const totalCents = parseBRLInputToCents(amountStr);
+    if (totalCents <= 0 || splitRows.length === 0) return;
+
+    const peopleIncludingMe = splitRows.length + 1;
+    const shareCents = Math.floor(totalCents / peopleIncludingMe);
+    const formatted = (shareCents / 100).toFixed(2).replace('.', ',');
+
+    setSplitRows((prev) =>
+      prev.map((row) => ({ ...row, amountStr: formatted }))
+    );
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const amountCents = parseBRLInputToCents(amountStr);
     if (!description.trim() || amountCents <= 0 || !effectiveCategoryId) return;
 
     const isCredit = paymentMethod === 'credit' && type === 'expense';
+    const validSplits =
+      type === 'expense' && enableSplits
+        ? splitRows
+            .map((row) => ({
+              personName: row.personName.trim(),
+              amountCents: parseBRLInputToCents(row.amountStr),
+            }))
+            .filter((s) => s.personName.length > 0 && s.amountCents > 0)
+        : [];
 
     onSubmit({
       type,
@@ -267,11 +358,18 @@ export function NewTransactionModal({
       creditCardId: isCredit ? creditCardId || undefined : undefined,
       installments: isCredit ? installments : 1,
       paid: isCredit ? false : paid,
+      splits: validSplits.length > 0 ? validSplits : undefined,
     });
     onClose();
   };
 
   const isCreditMode = paymentMethod === 'credit' && type === 'expense';
+  const totalAmountCents = parseBRLInputToCents(amountStr);
+  const totalSplitsCents = splitRows.reduce(
+    (sum, row) => sum + Math.max(0, parseBRLInputToCents(row.amountStr)),
+    0
+  );
+  const myShareCents = Math.max(0, totalAmountCents - totalSplitsCents);
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 p-0 backdrop-blur-xs sm:items-center sm:p-4">
@@ -550,6 +648,112 @@ export function NewTransactionModal({
                 />
                 <span>{type === 'income' ? 'Já recebido' : 'Já pago'}</span>
               </label>
+            </div>
+          )}
+
+          {/* Seção recolhível: Dividir gasto com outras pessoas */}
+          {type === 'expense' && (
+            <div className="rounded-2xl border border-[#2a2c29] bg-[#161715] p-3.5">
+              <div className="flex items-center justify-between gap-3">
+                <label className="flex cursor-pointer items-center gap-2.5 text-xs font-semibold text-[#f3f4f2]">
+                  <input
+                    type="checkbox"
+                    checked={enableSplits}
+                    onChange={(e) => handleToggleSplits(e.target.checked)}
+                    className="h-4 w-4 accent-[#38b46e]"
+                  />
+                  <Users className="h-4 w-4 text-[#4ade80]" />
+                  <span>Dividir este gasto com outras pessoas</span>
+                </label>
+              </div>
+
+              {enableSplits && (
+                <div className="mt-3.5 space-y-3 border-t border-[#262825] pt-3.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-[11px] text-[#737a72]">
+                      Informe quem vai te reembolsar e o valor de cada pessoa
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleDivideEqually}
+                      disabled={totalAmountCents <= 0}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#38b46e]/50 bg-[#38b46e]/10 px-2.5 py-1.5 text-[11px] font-semibold text-[#4ade80] transition-colors hover:bg-[#38b46e]/20 disabled:cursor-not-allowed disabled:opacity-45"
+                    >
+                      <Divide className="h-3.5 w-3.5" />
+                      <span>Dividir igualmente (incluindo eu)</span>
+                    </button>
+                  </div>
+
+                  <div className="space-y-2">
+                    {splitRows.map((row, index) => (
+                      <div
+                        key={row.id}
+                        className="flex items-center gap-2"
+                      >
+                        <input
+                          type="text"
+                          list="known-split-people"
+                          value={row.personName}
+                          onChange={(e) =>
+                            handleUpdateSplitRow(row.id, 'personName', e.target.value)
+                          }
+                          placeholder={`Pessoa ${index + 1} (ex: Tia, Mãe)`}
+                          className="min-w-0 flex-1 rounded-xl border border-[#2a2c29] bg-[#222421] px-3 py-2 text-xs text-[#f3f4f2] placeholder:text-[#737a72] focus:border-[#38b46e] focus:outline-none"
+                        />
+                        <input
+                          type="text"
+                          value={row.amountStr}
+                          onChange={(e) =>
+                            handleUpdateSplitRow(row.id, 'amountStr', e.target.value)
+                          }
+                          placeholder="0,00"
+                          className="w-28 shrink-0 rounded-xl border border-[#2a2c29] bg-[#222421] px-3 py-2 text-right text-xs font-semibold text-[#f3f4f2] placeholder:text-[#737a72] focus:border-[#38b46e] focus:outline-none"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveSplitRow(row.id)}
+                          aria-label="Remover pessoa"
+                          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#737a72] transition-colors hover:bg-[#222421] hover:text-[#f06573]"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+
+                  {knownPeople.length > 0 && (
+                    <datalist id="known-split-people">
+                      {knownPeople.map((name) => (
+                        <option key={name} value={name} />
+                      ))}
+                    </datalist>
+                  )}
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={handleAddSplitRow}
+                      className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-[#4ade80] transition-colors hover:bg-[#38b46e]/10"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                      <span>Adicionar pessoa</span>
+                    </button>
+
+                    {totalAmountCents > 0 && (
+                      <p className="text-[11px] text-[#9ca39b]">
+                        A cobrar:{' '}
+                        <strong className="text-[#4ade80]">
+                          {formatBRL(totalSplitsCents)}
+                        </strong>{' '}
+                        • Sua parte:{' '}
+                        <strong className="text-[#f3f4f2]">
+                          {formatBRL(myShareCents)}
+                        </strong>
+                      </p>
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
