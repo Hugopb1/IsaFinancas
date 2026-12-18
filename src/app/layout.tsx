@@ -3,15 +3,15 @@ import './globals.css';
 import { PwaRegister } from '@/components/pwa-register';
 
 export const metadata: Metadata = {
-  title: 'Isabelle Finanças | Controle Pessoal',
+  title: 'Isabelle FinanÃ§as | Controle Pessoal',
   description:
-    'Controle financeiro pessoal estilo Organizze com cartões, metas, gráficos e Agente de IA.',
-  applicationName: 'Isabelle Finanças',
+    'Controle financeiro pessoal estilo Organizze com cartÃµes, metas, grÃ¡ficos e Agente de IA.',
+  applicationName: 'Isabelle FinanÃ§as',
   manifest: '/manifest.webmanifest',
   appleWebApp: {
     capable: true,
     statusBarStyle: 'black-translucent',
-    title: 'Isabelle Finanças',
+    title: 'Isabelle FinanÃ§as',
   },
   icons: {
     icon: [
@@ -39,7 +39,7 @@ export default function RootLayout({
     <html lang="pt-BR" className="dark h-full" suppressHydrationWarning>
       <body
         suppressHydrationWarning
-        className="min-h-full bg-[#111210] text-[#f3f4f2] font-sans antialiased selection:bg-[#38b46e]/25 selection:text-[#4ade80]"
+        className="min-h-full bg-[#111210] text-[#f3f4f2] font-sans antialiased selection:bg-[#2f6bff]/25 selection:text-[#60a5fa]"
       >
         <PwaRegister />
         {children}

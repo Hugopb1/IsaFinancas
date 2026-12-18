@@ -110,7 +110,7 @@ export function AccountSettingsModal({
         setAuthError(res.error);
       } else if (authMode === 'signup') {
         setAuthMessage(
-          'Conta criada! Se a confirmação por e-mail estiver ativa no Supabase, verifique sua caixa de entrada.'
+          'Conta criada! Se a confirmaÃ§Ã£o por e-mail estiver ativa no Supabase, verifique sua caixa de entrada.'
         );
       }
     } finally {
@@ -145,10 +145,10 @@ export function AccountSettingsModal({
         <div className="flex items-center justify-between border-b border-[#2a2c29] pb-3.5">
           <div>
             <h2 className="text-lg font-bold text-[#f3f4f2]">
-              Conta e configurações
+              Conta e configuraÃ§Ãµes
             </h2>
             <p className="text-xs text-[#737a72]">
-              Sincronização na nuvem, instalação PWA e chaves de IA.
+              SincronizaÃ§Ã£o na nuvem, instalaÃ§Ã£o PWA e chaves de IA.
             </p>
           </div>
           <button
@@ -162,34 +162,34 @@ export function AccountSettingsModal({
         </div>
 
         <div className="mt-5 space-y-6">
-          {/* Seção Conta / Supabase */}
+          {/* SeÃ§Ã£o Conta / Supabase */}
           <section className="rounded-2xl border border-[#2a2c29] bg-[#222421]/60 p-4">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Cloud className="h-4 w-4 text-[#4ade80]" />
+                <Cloud className="h-4 w-4 text-[#60a5fa]" />
                 <h3 className="text-sm font-bold text-[#f3f4f2]">
-                  Sincronização na nuvem (Supabase)
+                  SincronizaÃ§Ã£o na nuvem (Supabase)
                 </h3>
               </div>
               <Link
                 href="/login"
                 onClick={onClose}
-                className="text-xs font-semibold text-[#4ade80] hover:underline"
+                className="text-xs font-semibold text-[#60a5fa] hover:underline"
               >
-                Abrir página de Login
+                Abrir pÃ¡gina de Login
               </Link>
             </div>
 
             {!supabaseConfigured ? (
               <p className="mt-2 text-xs leading-relaxed text-[#9ca39b]">
-                Você está no <strong className="text-[#f3f4f2]">modo local/demonstração</strong>. Seus dados
-                estão salvos no navegador. Para ativar login e backup na nuvem,
+                VocÃª estÃ¡ no <strong className="text-[#f3f4f2]">modo local/demonstraÃ§Ã£o</strong>. Seus dados
+                estÃ£o salvos no navegador. Para ativar login e backup na nuvem,
                 configure{' '}
-                <code className="rounded bg-[#1a1b19] px-1 py-0.5 text-[11px] text-[#4ade80]">
+                <code className="rounded bg-[#1a1b19] px-1 py-0.5 text-[11px] text-[#60a5fa]">
                   NEXT_PUBLIC_SUPABASE_URL
                 </code>{' '}
                 e{' '}
-                <code className="rounded bg-[#1a1b19] px-1 py-0.5 text-[11px] text-[#4ade80]">
+                <code className="rounded bg-[#1a1b19] px-1 py-0.5 text-[11px] text-[#60a5fa]">
                   NEXT_PUBLIC_SUPABASE_ANON_KEY
                 </code>
                 .
@@ -207,7 +207,7 @@ export function AccountSettingsModal({
                           ? 'text-[#f06573]'
                           : syncStatus === 'syncing'
                             ? 'text-amber-300'
-                            : 'text-[#4ade80]'
+                            : 'text-[#60a5fa]'
                       }`}
                     >
                       Status:{' '}
@@ -224,7 +224,7 @@ export function AccountSettingsModal({
                         type="button"
                         onClick={() => void onSyncNow()}
                         disabled={syncStatus === 'syncing'}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-[#38b46e]/50 bg-[#38b46e]/10 px-3 py-1.5 text-xs font-semibold text-[#4ade80] transition-colors hover:bg-[#38b46e]/20 disabled:opacity-60"
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-[#2f6bff]/50 bg-[#2f6bff]/10 px-3 py-1.5 text-xs font-semibold text-[#60a5fa] transition-colors hover:bg-[#2f6bff]/20 disabled:opacity-60"
                       >
                         <RefreshCw
                           className={`h-3.5 w-3.5 ${
@@ -258,7 +258,7 @@ export function AccountSettingsModal({
                     onClick={() => setAuthMode('login')}
                     className={`flex-1 rounded-lg py-1.5 text-xs font-semibold transition-colors ${
                       authMode === 'login'
-                        ? 'bg-[#38b46e] text-[#111210]'
+                        ? 'bg-[#2f6bff] text-[#111210]'
                         : 'text-[#9ca39b] hover:text-[#f3f4f2]'
                     }`}
                   >
@@ -269,7 +269,7 @@ export function AccountSettingsModal({
                     onClick={() => setAuthMode('signup')}
                     className={`flex-1 rounded-lg py-1.5 text-xs font-semibold transition-colors ${
                       authMode === 'signup'
-                        ? 'bg-[#38b46e] text-[#111210]'
+                        ? 'bg-[#2f6bff] text-[#111210]'
                         : 'text-[#9ca39b] hover:text-[#f3f4f2]'
                     }`}
                   >
@@ -283,7 +283,7 @@ export function AccountSettingsModal({
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="Seu nome"
-                    className="w-full rounded-xl border border-[#2a2c29] bg-[#1a1b19] px-3 py-2 text-sm text-[#f3f4f2] placeholder:text-[#737a72] focus:border-[#38b46e] focus:outline-none"
+                    className="w-full rounded-xl border border-[#2a2c29] bg-[#1a1b19] px-3 py-2 text-sm text-[#f3f4f2] placeholder:text-[#737a72] focus:border-[#2f6bff] focus:outline-none"
                   />
                 )}
                 <input
@@ -292,7 +292,7 @@ export function AccountSettingsModal({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="seu@email.com"
-                  className="w-full rounded-xl border border-[#2a2c29] bg-[#1a1b19] px-3 py-2 text-sm text-[#f3f4f2] placeholder:text-[#737a72] focus:border-[#38b46e] focus:outline-none"
+                  className="w-full rounded-xl border border-[#2a2c29] bg-[#1a1b19] px-3 py-2 text-sm text-[#f3f4f2] placeholder:text-[#737a72] focus:border-[#2f6bff] focus:outline-none"
                 />
                 <input
                   type="password"
@@ -300,15 +300,15 @@ export function AccountSettingsModal({
                   minLength={6}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Senha (mín. 6 caracteres)"
-                  className="w-full rounded-xl border border-[#2a2c29] bg-[#1a1b19] px-3 py-2 text-sm text-[#f3f4f2] placeholder:text-[#737a72] focus:border-[#38b46e] focus:outline-none"
+                  placeholder="Senha (mÃ­n. 6 caracteres)"
+                  className="w-full rounded-xl border border-[#2a2c29] bg-[#1a1b19] px-3 py-2 text-sm text-[#f3f4f2] placeholder:text-[#737a72] focus:border-[#2f6bff] focus:outline-none"
                 />
 
                 {authError && (
                   <p className="text-xs font-medium text-[#f06573]">{authError}</p>
                 )}
                 {authMessage && (
-                  <p className="text-xs font-medium text-[#4ade80]">
+                  <p className="text-xs font-medium text-[#60a5fa]">
                     {authMessage}
                   </p>
                 )}
@@ -316,7 +316,7 @@ export function AccountSettingsModal({
                 <button
                   type="submit"
                   disabled={authLoading}
-                  className="w-full rounded-xl bg-[#38b46e] py-2 text-xs font-bold text-[#111210] transition-colors hover:bg-[#2fa05f] disabled:opacity-60"
+                  className="w-full rounded-xl bg-[#2f6bff] py-2 text-xs font-bold text-[#111210] transition-colors hover:bg-[#2457d6] disabled:opacity-60"
                 >
                   {authLoading
                     ? 'Aguarde...'
@@ -328,22 +328,22 @@ export function AccountSettingsModal({
             )}
           </section>
 
-          {/* Seção Chaves de IA */}
+          {/* SeÃ§Ã£o Chaves de IA */}
           <section className="rounded-2xl border border-[#2a2c29] bg-[#222421]/40 p-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <KeyRound className="h-4 w-4 text-[#4ade80]" />
+                <KeyRound className="h-4 w-4 text-[#60a5fa]" />
                 <h3 className="text-sm font-bold text-[#f3f4f2]">
                   Chaves gratuitas de IA (opcional)
                 </h3>
               </div>
               <span className="inline-flex items-center gap-1 text-[11px] text-[#737a72]">
-                <ShieldCheck className="h-3.5 w-3.5 text-[#4ade80]" />
-                Salvas só no navegador
+                <ShieldCheck className="h-3.5 w-3.5 text-[#60a5fa]" />
+                Salvas sÃ³ no navegador
               </span>
             </div>
             <p className="mt-1.5 text-xs text-[#9ca39b]">
-              O app já possui fallback local gratuito. Se quiser usar modelos
+              O app jÃ¡ possui fallback local gratuito. Se quiser usar modelos
               em nuvem gratuitos, cole suas chaves abaixo:
             </p>
 
@@ -353,25 +353,25 @@ export function AccountSettingsModal({
                 value={geminiKey}
                 onChange={(e) => setGeminiKey(e.target.value)}
                 placeholder="Gemini API Key (Google AI Studio)"
-                className="w-full rounded-xl border border-[#2a2c29] bg-[#222421] px-3 py-2 text-xs text-[#f3f4f2] placeholder:text-[#737a72] focus:border-[#38b46e] focus:outline-none"
+                className="w-full rounded-xl border border-[#2a2c29] bg-[#222421] px-3 py-2 text-xs text-[#f3f4f2] placeholder:text-[#737a72] focus:border-[#2f6bff] focus:outline-none"
               />
               <input
                 type="password"
                 value={groqKey}
                 onChange={(e) => setGroqKey(e.target.value)}
                 placeholder="Groq API Key"
-                className="w-full rounded-xl border border-[#2a2c29] bg-[#222421] px-3 py-2 text-xs text-[#f3f4f2] placeholder:text-[#737a72] focus:border-[#38b46e] focus:outline-none"
+                className="w-full rounded-xl border border-[#2a2c29] bg-[#222421] px-3 py-2 text-xs text-[#f3f4f2] placeholder:text-[#737a72] focus:border-[#2f6bff] focus:outline-none"
               />
               <input
                 type="password"
                 value={openrouterKey}
                 onChange={(e) => setOpenrouterKey(e.target.value)}
                 placeholder="OpenRouter API Key"
-                className="w-full rounded-xl border border-[#2a2c29] bg-[#222421] px-3 py-2 text-xs text-[#f3f4f2] placeholder:text-[#737a72] focus:border-[#38b46e] focus:outline-none"
+                className="w-full rounded-xl border border-[#2a2c29] bg-[#222421] px-3 py-2 text-xs text-[#f3f4f2] placeholder:text-[#737a72] focus:border-[#2f6bff] focus:outline-none"
               />
               <button
                 type="submit"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#38b46e]/60 bg-[#38b46e]/10 px-4 py-2 text-xs font-semibold text-[#4ade80] transition-colors hover:bg-[#38b46e]/20"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#2f6bff]/60 bg-[#2f6bff]/10 px-4 py-2 text-xs font-semibold text-[#60a5fa] transition-colors hover:bg-[#2f6bff]/20"
               >
                 {keysSaved ? (
                   <>
@@ -385,13 +385,13 @@ export function AccountSettingsModal({
             </form>
           </section>
 
-          {/* Ações PWA & Reset */}
+          {/* AÃ§Ãµes PWA & Reset */}
           <section className="flex flex-wrap items-center justify-between gap-3 border-t border-[#2a2c29] pt-4">
             {installPrompt && !pwaInstalled ? (
               <button
                 type="button"
                 onClick={handleInstallPwa}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#38b46e] px-4 py-2 text-xs font-bold text-[#111210] transition-colors hover:bg-[#2fa05f]"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#2f6bff] px-4 py-2 text-xs font-bold text-[#111210] transition-colors hover:bg-[#2457d6]"
               >
                 <Download className="h-3.5 w-3.5" />
                 <span>Instalar aplicativo (PWA)</span>

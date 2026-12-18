@@ -38,7 +38,7 @@ function formatDateBR(dateISO: string): string {
 function readFileWithFallback(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onerror = () => reject(new Error('Não foi possível ler o arquivo.'));
+    reader.onerror = () => reject(new Error('NÃ£o foi possÃ­vel ler o arquivo.'));
     reader.onload = () => {
       const text = typeof reader.result === 'string' ? reader.result : '';
       if (text.includes('\uFFFD')) {
@@ -244,10 +244,10 @@ export function ImportStatementModal({
       aria-labelledby="import-statement-title"
     >
       <div className="flex max-h-[94vh] w-full max-w-4xl flex-col overflow-hidden rounded-t-3xl border border-[#2a2c29] bg-[#111210] text-[#f3f4f2] shadow-2xl sm:rounded-3xl">
-        {/* Cabeçalho */}
+        {/* CabeÃ§alho */}
         <div className="flex items-center justify-between border-b border-[#2a2c29] bg-[#1a1b19] px-5 py-4 sm:px-6">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#38b46e]/15 text-[#4ade80]">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#2f6bff]/15 text-[#60a5fa]">
               <FileSpreadsheet className="h-5 w-5" />
             </span>
             <div>
@@ -258,7 +258,7 @@ export function ImportStatementModal({
                 Importar extrato ou fatura (CSV / OFX)
               </h2>
               <p className="text-xs text-[#737a72]">
-                100% gratuito e local — seus dados não saem do seu navegador.
+                100% gratuito e local â€” seus dados nÃ£o saem do seu navegador.
               </p>
             </div>
           </div>
@@ -266,23 +266,23 @@ export function ImportStatementModal({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Fechar modal de importação"
+            aria-label="Fechar modal de importaÃ§Ã£o"
             className="rounded-xl p-2 text-[#737a72] transition-colors hover:bg-[#222421] hover:text-[#f3f4f2]"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        {/* Conteúdo rolável */}
+        {/* ConteÃºdo rolÃ¡vel */}
         <div className="flex-1 space-y-5 overflow-y-auto p-5 sm:p-6">
           {/* Passo 1: Escolher destino */}
           <section className="rounded-2xl border border-[#2a2c29] bg-[#1a1b19] p-4 sm:p-5">
             <div className="mb-3 flex items-center gap-2">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#38b46e] text-xs font-bold text-[#111210]">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#2f6bff] text-xs font-bold text-[#111210]">
                 1
               </span>
               <h3 className="text-sm font-bold text-[#f3f4f2]">
-                Escolha o destino dos lançamentos
+                Escolha o destino dos lanÃ§amentos
               </h3>
             </div>
 
@@ -292,23 +292,23 @@ export function ImportStatementModal({
                 onClick={() => handleTargetKindChange('account')}
                 className={`flex items-center gap-3 rounded-xl border p-3.5 text-left transition-all ${
                   targetKind === 'account'
-                    ? 'border-[#38b46e] bg-[#38b46e]/10 ring-1 ring-[#38b46e]'
+                    ? 'border-[#2f6bff] bg-[#2f6bff]/10 ring-1 ring-[#2f6bff]'
                     : 'border-[#2a2c29] bg-[#222421]/60 hover:bg-[#222421]'
                 }`}
               >
                 <span
                   className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${
                     targetKind === 'account'
-                      ? 'bg-[#38b46e] text-[#111210]'
+                      ? 'bg-[#2f6bff] text-[#111210]'
                       : 'bg-[#1a1b19] text-[#9ca39b]'
                   }`}
                 >
                   <Landmark className="h-4 w-4" />
                 </span>
                 <div>
-                  <p className="text-sm font-bold text-[#f3f4f2]">Conta bancária</p>
+                  <p className="text-sm font-bold text-[#f3f4f2]">Conta bancÃ¡ria</p>
                   <p className="text-xs text-[#737a72]">
-                    Extrato de conta corrente, poupança ou Pix
+                    Extrato de conta corrente, poupanÃ§a ou Pix
                   </p>
                 </div>
               </button>
@@ -318,29 +318,29 @@ export function ImportStatementModal({
                 onClick={() => handleTargetKindChange('card')}
                 className={`flex items-center gap-3 rounded-xl border p-3.5 text-left transition-all ${
                   targetKind === 'card'
-                    ? 'border-[#38b46e] bg-[#38b46e]/10 ring-1 ring-[#38b46e]'
+                    ? 'border-[#2f6bff] bg-[#2f6bff]/10 ring-1 ring-[#2f6bff]'
                     : 'border-[#2a2c29] bg-[#222421]/60 hover:bg-[#222421]'
                 }`}
               >
                 <span
                   className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${
                     targetKind === 'card'
-                      ? 'bg-[#38b46e] text-[#111210]'
+                      ? 'bg-[#2f6bff] text-[#111210]'
                       : 'bg-[#1a1b19] text-[#9ca39b]'
                   }`}
                 >
                   <CreditCardIcon className="h-4 w-4" />
                 </span>
                 <div>
-                  <p className="text-sm font-bold text-[#f3f4f2]">Cartão de crédito</p>
+                  <p className="text-sm font-bold text-[#f3f4f2]">CartÃ£o de crÃ©dito</p>
                   <p className="text-xs text-[#737a72]">
-                    Fatura CSV ou OFX (Nubank, Inter, Itaú, etc.)
+                    Fatura CSV ou OFX (Nubank, Inter, ItaÃº, etc.)
                   </p>
                 </div>
               </button>
             </div>
 
-            {/* Seletor de conta ou cartão */}
+            {/* Seletor de conta ou cartÃ£o */}
             <div className="mt-4">
               {targetKind === 'account' ? (
                 hasAccounts ? (
@@ -349,13 +349,13 @@ export function ImportStatementModal({
                       htmlFor="import-account-select"
                       className="mb-1.5 block text-xs font-semibold text-[#9ca39b]"
                     >
-                      Conta bancária vinculada
+                      Conta bancÃ¡ria vinculada
                     </label>
                     <select
                       id="import-account-select"
                       value={selectedAccountId}
                       onChange={(e) => setSelectedAccountId(e.target.value)}
-                      className="w-full rounded-xl border border-[#2a2c29] bg-[#222421] px-3 py-2.5 text-sm text-[#f3f4f2] focus:border-[#38b46e] focus:outline-none"
+                      className="w-full rounded-xl border border-[#2a2c29] bg-[#222421] px-3 py-2.5 text-sm text-[#f3f4f2] focus:border-[#2f6bff] focus:outline-none"
                     >
                       {state.accounts.map((acc) => (
                         <option key={acc.id} value={acc.id}>
@@ -369,10 +369,10 @@ export function ImportStatementModal({
                   <div className="flex items-start gap-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200">
                     <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
                     <p>
-                      Você ainda não cadastrou nenhuma conta bancária. Pode importar
-                      mesmo assim sem conta vinculada (o saldo das contas não será
+                      VocÃª ainda nÃ£o cadastrou nenhuma conta bancÃ¡ria. Pode importar
+                      mesmo assim sem conta vinculada (o saldo das contas nÃ£o serÃ¡
                       alterado) ou cadastrar uma conta antes em{' '}
-                      <strong>Contas e cartões</strong>.
+                      <strong>Contas e cartÃµes</strong>.
                     </p>
                   </div>
                 )
@@ -382,31 +382,31 @@ export function ImportStatementModal({
                     htmlFor="import-card-select"
                     className="mb-1.5 block text-xs font-semibold text-[#9ca39b]"
                   >
-                    Cartão de crédito vinculado
+                    CartÃ£o de crÃ©dito vinculado
                   </label>
                   <select
                     id="import-card-select"
                     value={selectedCardId}
                     onChange={(e) => setSelectedCardId(e.target.value)}
-                    className="w-full rounded-xl border border-[#2a2c29] bg-[#222421] px-3 py-2.5 text-sm text-[#f3f4f2] focus:border-[#38b46e] focus:outline-none"
+                    className="w-full rounded-xl border border-[#2a2c29] bg-[#222421] px-3 py-2.5 text-sm text-[#f3f4f2] focus:border-[#2f6bff] focus:outline-none"
                   >
                     {state.creditCards.map((card) => (
                       <option key={card.id} value={card.id}>
-                        {card.name} (Fecha dia {card.closingDay} • Vence dia{' '}
+                        {card.name} (Fecha dia {card.closingDay} â€¢ Vence dia{' '}
                         {card.dueDay})
                       </option>
                     ))}
-                    <option value="">Sem cartão vinculado</option>
+                    <option value="">Sem cartÃ£o vinculado</option>
                   </select>
                 </div>
               ) : (
                 <div className="flex items-start gap-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200">
                   <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
                   <p>
-                    Você ainda não cadastrou nenhum cartão de crédito. Os lançamentos
-                    serão importados como compras no crédito sem cartão vinculado. Se
-                    quiser agrupá-los na fatura, cadastre o cartão antes em{' '}
-                    <strong>Contas e cartões</strong>.
+                    VocÃª ainda nÃ£o cadastrou nenhum cartÃ£o de crÃ©dito. Os lanÃ§amentos
+                    serÃ£o importados como compras no crÃ©dito sem cartÃ£o vinculado. Se
+                    quiser agrupÃ¡-los na fatura, cadastre o cartÃ£o antes em{' '}
+                    <strong>Contas e cartÃµes</strong>.
                   </p>
                 </div>
               )}
@@ -417,7 +417,7 @@ export function ImportStatementModal({
           <section className="rounded-2xl border border-[#2a2c29] bg-[#1a1b19] p-4 sm:p-5">
             <div className="mb-3 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#38b46e] text-xs font-bold text-[#111210]">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#2f6bff] text-xs font-bold text-[#111210]">
                   2
                 </span>
                 <h3 className="text-sm font-bold text-[#f3f4f2]">
@@ -429,7 +429,7 @@ export function ImportStatementModal({
                 <button
                   type="button"
                   onClick={handleResetFile}
-                  className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold text-[#4ade80] transition-colors hover:bg-[#38b46e]/15"
+                  className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold text-[#60a5fa] transition-colors hover:bg-[#2f6bff]/15"
                 >
                   <RefreshCw className="h-3.5 w-3.5" />
                   <span>Trocar arquivo</span>
@@ -463,13 +463,13 @@ export function ImportStatementModal({
               }}
               className={`flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-4 py-7 text-center transition-colors ${
                 isDragging
-                  ? 'border-[#38b46e] bg-[#38b46e]/15'
+                  ? 'border-[#2f6bff] bg-[#2f6bff]/15'
                   : fileName
-                    ? 'border-[#38b46e]/50 bg-[#222421]/70 hover:bg-[#38b46e]/10'
-                    : 'border-[#2a2c29] bg-[#222421]/50 hover:border-[#38b46e]/50 hover:bg-[#38b46e]/10'
+                    ? 'border-[#2f6bff]/50 bg-[#222421]/70 hover:bg-[#2f6bff]/10'
+                    : 'border-[#2a2c29] bg-[#222421]/50 hover:border-[#2f6bff]/50 hover:bg-[#2f6bff]/10'
               }`}
             >
-              <span className="mb-2.5 flex h-11 w-11 items-center justify-center rounded-2xl bg-[#38b46e]/15 text-[#4ade80]">
+              <span className="mb-2.5 flex h-11 w-11 items-center justify-center rounded-2xl bg-[#2f6bff]/15 text-[#60a5fa]">
                 <Upload className="h-5 w-5" />
               </span>
 
@@ -478,24 +478,24 @@ export function ImportStatementModal({
                   <p className="text-sm font-bold text-[#f3f4f2]">{fileName}</p>
                   <p className="mt-1 text-xs text-[#9ca39b]">
                     Formato detectado:{' '}
-                    <span className="font-semibold uppercase text-[#4ade80]">
+                    <span className="font-semibold uppercase text-[#60a5fa]">
                       {parseResult?.format ?? 'CSV'}
                     </span>{' '}
-                    • {items.length} lançamento(s) identificado(s)
+                    â€¢ {items.length} lanÃ§amento(s) identificado(s)
                   </p>
                 </>
               ) : (
                 <>
                   <p className="text-sm font-semibold text-[#f3f4f2]">
                     Arraste o extrato aqui ou{' '}
-                    <span className="text-[#4ade80] underline">
+                    <span className="text-[#60a5fa] underline">
                       clique para selecionar
                     </span>
                   </p>
                   <p className="mt-1 text-xs text-[#737a72]">
                     Suporta arquivos <strong className="text-[#9ca39b]">.CSV</strong>,{' '}
                     <strong className="text-[#9ca39b]">.OFX</strong> e{' '}
-                    <strong className="text-[#9ca39b]">.TXT</strong> (Nubank, Inter, Itaú, Bradesco, BB, Santander,
+                    <strong className="text-[#9ca39b]">.TXT</strong> (Nubank, Inter, ItaÃº, Bradesco, BB, Santander,
                     C6, Mercado Pago e outros)
                   </p>
                 </>
@@ -510,22 +510,22 @@ export function ImportStatementModal({
             )}
           </section>
 
-          {/* Passo 3: Prévia dos lançamentos */}
+          {/* Passo 3: PrÃ©via dos lanÃ§amentos */}
           {parseResult && (
             <section className="rounded-2xl border border-[#2a2c29] bg-[#1a1b19] p-4 sm:p-5">
               <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center gap-2">
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#38b46e] text-xs font-bold text-[#111210]">
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#2f6bff] text-xs font-bold text-[#111210]">
                     3
                   </span>
                   <div>
                     <h3 className="text-sm font-bold text-[#f3f4f2]">
-                      Revise e confirme os lançamentos
+                      Revise e confirme os lanÃ§amentos
                     </h3>
                     <p className="text-xs text-[#737a72]">
                       {summary.selectedCount} de {items.length} selecionado(s)
                       {parseResult.duplicatesCount > 0 &&
-                        ` • ${parseResult.duplicatesCount} duplicata(s)`}
+                        ` â€¢ ${parseResult.duplicatesCount} duplicata(s)`}
                     </p>
                   </div>
                 </div>
@@ -535,7 +535,7 @@ export function ImportStatementModal({
                     <button
                       type="button"
                       onClick={handleSelectAll}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-[#2a2c29] bg-[#222421] px-3 py-1.5 text-xs font-semibold text-[#f3f4f2] transition-colors hover:border-[#38b46e]/50 hover:text-[#4ade80]"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-[#2a2c29] bg-[#222421] px-3 py-1.5 text-xs font-semibold text-[#f3f4f2] transition-colors hover:border-[#2f6bff]/50 hover:text-[#60a5fa]"
                     >
                       <CheckSquare className="h-3.5 w-3.5" />
                       <span>Selecionar todos</span>
@@ -573,7 +573,7 @@ export function ImportStatementModal({
                   <div className="flex items-center gap-4">
                     <span>
                       Receitas:{' '}
-                      <strong className="text-[#4ade80]">
+                      <strong className="text-[#60a5fa]">
                         {formatBRL(summary.incomeCents)}
                       </strong>
                     </span>
@@ -590,7 +590,7 @@ export function ImportStatementModal({
               {/* Tabela / Lista */}
               {items.length === 0 ? (
                 <div className="rounded-xl border border-[#2a2c29] bg-[#222421]/50 px-4 py-8 text-center text-sm text-[#9ca39b]">
-                  Nenhum lançamento válido foi encontrado neste arquivo. Tente outro
+                  Nenhum lanÃ§amento vÃ¡lido foi encontrado neste arquivo. Tente outro
                   extrato em formato CSV ou OFX.
                 </div>
               ) : (
@@ -600,7 +600,7 @@ export function ImportStatementModal({
                       <tr className="border-b border-[#2a2c29] bg-[#222421] text-[11px] font-semibold uppercase tracking-wide text-[#737a72]">
                         <th className="w-10 px-3 py-2.5 text-center">Sel.</th>
                         <th className="w-24 px-3 py-2.5">Data</th>
-                        <th className="px-3 py-2.5">Descrição</th>
+                        <th className="px-3 py-2.5">DescriÃ§Ã£o</th>
                         <th className="w-44 px-3 py-2.5">Categoria</th>
                         <th className="w-24 px-3 py-2.5">Tipo</th>
                         <th className="w-28 px-3 py-2.5 text-right">Valor</th>
@@ -629,7 +629,7 @@ export function ImportStatementModal({
                                 checked={item.selected}
                                 onChange={() => handleToggleItem(item.id)}
                                 aria-label={`Selecionar ${item.description}`}
-                                className="h-4 w-4 cursor-pointer rounded border-[#2a2c29] accent-[#38b46e]"
+                                className="h-4 w-4 cursor-pointer rounded border-[#2a2c29] accent-[#2f6bff]"
                               />
                             </td>
                             <td className="whitespace-nowrap px-3 py-2.5 font-medium text-[#9ca39b]">
@@ -654,7 +654,7 @@ export function ImportStatementModal({
                                   handleCategoryChange(item.id, e.target.value)
                                 }
                                 aria-label={`Categoria de ${item.description}`}
-                                className="w-full rounded-lg border border-[#2a2c29] bg-[#222421] px-2 py-1 text-xs text-[#f3f4f2] focus:border-[#38b46e] focus:outline-none"
+                                className="w-full rounded-lg border border-[#2a2c29] bg-[#222421] px-2 py-1 text-xs text-[#f3f4f2] focus:border-[#2f6bff] focus:outline-none"
                               >
                                 {categoryOptions.map((cat) => (
                                   <option key={cat.id} value={cat.id}>
@@ -670,7 +670,7 @@ export function ImportStatementModal({
                                 title="Clique para alternar entre Receita e Despesa"
                                 className={`rounded-lg px-2 py-1 text-[11px] font-semibold transition-colors ${
                                   isIncome
-                                    ? 'bg-[#38b46e]/15 text-[#4ade80] hover:bg-[#38b46e]/25'
+                                    ? 'bg-[#2f6bff]/15 text-[#60a5fa] hover:bg-[#2f6bff]/25'
                                     : 'bg-[#e05260]/15 text-[#f06573] hover:bg-[#e05260]/25'
                                 }`}
                               >
@@ -679,7 +679,7 @@ export function ImportStatementModal({
                             </td>
                             <td
                               className={`whitespace-nowrap px-3 py-2.5 text-right font-bold ${
-                                isIncome ? 'text-[#4ade80]' : 'text-[#f06573]'
+                                isIncome ? 'text-[#60a5fa]' : 'text-[#f06573]'
                               }`}
                             >
                               {isIncome ? '+' : '-'} {formatBRL(item.amountCents)}
@@ -695,12 +695,12 @@ export function ImportStatementModal({
           )}
         </div>
 
-        {/* Rodapé */}
+        {/* RodapÃ© */}
         <div className="flex flex-col-reverse gap-2 border-t border-[#2a2c29] bg-[#1a1b19] px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <p className="text-center text-xs text-[#737a72] sm:text-left">
             {targetKind === 'card'
-              ? 'Lançamentos de cartão serão adicionados como pendentes na fatura.'
-              : 'Lançamentos de conta serão adicionados como pagos e atualizarão o saldo.'}
+              ? 'LanÃ§amentos de cartÃ£o serÃ£o adicionados como pendentes na fatura.'
+              : 'LanÃ§amentos de conta serÃ£o adicionados como pagos e atualizarÃ£o o saldo.'}
           </p>
 
           <div className="flex items-center justify-end gap-2.5">
@@ -715,12 +715,12 @@ export function ImportStatementModal({
               type="button"
               disabled={summary.selectedCount === 0}
               onClick={handleConfirmImport}
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#38b46e] px-5 py-2.5 text-xs font-bold text-[#111210] transition-colors hover:bg-[#2fa05f] disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#2f6bff] px-5 py-2.5 text-xs font-bold text-[#111210] transition-colors hover:bg-[#2457d6] disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Upload className="h-3.5 w-3.5" />
               <span>
                 Importar {summary.selectedCount}{' '}
-                {summary.selectedCount === 1 ? 'lançamento' : 'lançamentos'}
+                {summary.selectedCount === 1 ? 'lanÃ§amento' : 'lanÃ§amentos'}
               </span>
             </button>
           </div>

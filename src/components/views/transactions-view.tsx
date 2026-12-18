@@ -81,7 +81,7 @@ export function TransactionsView({
   }, [state.transactions, selectedMonth, typeFilter, categoryFilter, search, categoryMap]);
 
   const maskValue = (cents: number) =>
-    hideBalances ? 'R$ ••••••' : formatBRL(cents);
+    hideBalances ? 'R$ â€¢â€¢â€¢â€¢â€¢â€¢' : formatBRL(cents);
 
   const totals = useMemo(() => {
     let income = 0;
@@ -98,14 +98,14 @@ export function TransactionsView({
 
   return (
     <div className="space-y-5">
-      {/* Cabeçalho */}
+      {/* CabeÃ§alho */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-[#f3f4f2]">
-            Lançamentos
+            LanÃ§amentos
           </h1>
           <p className="text-sm text-[#9ca39b]">
-            Fluxo de caixa, receitas, despesas e parcelas de cartão.
+            Fluxo de caixa, receitas, despesas e parcelas de cartÃ£o.
           </p>
         </div>
 
@@ -114,7 +114,7 @@ export function TransactionsView({
             <button
               type="button"
               onClick={onOpenImport}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#38b46e]/60 bg-[#1a1b19] px-3.5 py-2 text-xs font-semibold text-[#4ade80] transition-colors hover:bg-[#38b46e]/15"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#2f6bff]/60 bg-[#1a1b19] px-3.5 py-2 text-xs font-semibold text-[#60a5fa] transition-colors hover:bg-[#2f6bff]/15"
             >
               <Upload className="h-4 w-4" />
               <span>Importar extrato CSV/OFX</span>
@@ -132,27 +132,27 @@ export function TransactionsView({
         </div>
       </div>
 
-      {/* Seletor de mês estilo pílula central (Organizze Dark) */}
+      {/* Seletor de mÃªs estilo pÃ­lula central (Organizze Dark) */}
       <div className="flex items-center justify-center">
         <div className="inline-flex items-center gap-2 rounded-full border border-[#2a2c29] bg-[#1a1b19] px-2 py-1.5">
           <button
             type="button"
             onClick={() => onChangeMonth(shiftMonth(selectedMonth, -1))}
-            aria-label="Mês anterior"
+            aria-label="MÃªs anterior"
             className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-medium text-[#737a72] transition-colors hover:bg-[#222421] hover:text-[#f3f4f2]"
           >
             <ChevronLeft className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">{prevMonthLabel}</span>
           </button>
 
-          <span className="min-w-[144px] rounded-full bg-[#38b46e]/15 px-4 py-1.5 text-center text-sm font-bold text-[#4ade80] ring-1 ring-[#38b46e]/40">
+          <span className="min-w-[144px] rounded-full bg-[#2f6bff]/15 px-4 py-1.5 text-center text-sm font-bold text-[#60a5fa] ring-1 ring-[#2f6bff]/40">
             {formatMonthLabel(selectedMonth)}
           </span>
 
           <button
             type="button"
             onClick={() => onChangeMonth(shiftMonth(selectedMonth, 1))}
-            aria-label="Próximo mês"
+            aria-label="PrÃ³ximo mÃªs"
             className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-medium text-[#737a72] transition-colors hover:bg-[#222421] hover:text-[#f3f4f2]"
           >
             <span className="hidden sm:inline">{nextMonthLabel}</span>
@@ -161,19 +161,19 @@ export function TransactionsView({
         </div>
       </div>
 
-      {/* Barra de resumo (Entradas | Saídas | Saldo) */}
+      {/* Barra de resumo (Entradas | SaÃ­das | Saldo) */}
       <div className="grid grid-cols-3 divide-x divide-[#2a2c29] rounded-2xl border border-[#2a2c29] bg-[#1a1b19] py-3.5">
         <div className="px-3 text-center sm:px-5">
           <p className="text-[11px] font-semibold uppercase tracking-wide text-[#737a72]">
             Entradas
           </p>
-          <p className="mt-1 text-sm font-bold text-[#4ade80] sm:text-base">
+          <p className="mt-1 text-sm font-bold text-[#60a5fa] sm:text-base">
             {maskValue(totals.income)}
           </p>
         </div>
         <div className="px-3 text-center sm:px-5">
           <p className="text-[11px] font-semibold uppercase tracking-wide text-[#737a72]">
-            Saídas
+            SaÃ­das
           </p>
           <p className="mt-1 text-sm font-bold text-[#f06573] sm:text-base">
             {maskValue(totals.expense)}
@@ -203,8 +203,8 @@ export function TransactionsView({
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Buscar descrição ou categoria..."
-              className="w-full rounded-xl border border-[#2a2c29] bg-[#222421] py-2 pl-9 pr-3 text-sm text-[#f3f4f2] placeholder:text-[#737a72] focus:border-[#38b46e] focus:outline-none"
+              placeholder="Buscar descriÃ§Ã£o ou categoria..."
+              className="w-full rounded-xl border border-[#2a2c29] bg-[#222421] py-2 pl-9 pr-3 text-sm text-[#f3f4f2] placeholder:text-[#737a72] focus:border-[#2f6bff] focus:outline-none"
             />
           </div>
 
@@ -223,7 +223,7 @@ export function TransactionsView({
                 onClick={() => setTypeFilter(opt.id)}
                 className={`flex-1 rounded-lg py-1.5 text-xs font-semibold transition-colors ${
                   typeFilter === opt.id
-                    ? 'bg-[#38b46e] text-[#111210]'
+                    ? 'bg-[#2f6bff] text-[#111210]'
                     : 'text-[#9ca39b] hover:text-[#f3f4f2]'
                 }`}
               >
@@ -237,7 +237,7 @@ export function TransactionsView({
             <select
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
-              className="w-full rounded-xl border border-[#2a2c29] bg-[#222421] px-3 py-2 text-sm text-[#f3f4f2] focus:border-[#38b46e] focus:outline-none"
+              className="w-full rounded-xl border border-[#2a2c29] bg-[#222421] px-3 py-2 text-sm text-[#f3f4f2] focus:border-[#2f6bff] focus:outline-none"
             >
               <option value="all">Todas categorias</option>
               {state.categories.map((cat) => (
@@ -250,23 +250,23 @@ export function TransactionsView({
         </div>
 
         <div className="mt-3 flex items-center justify-between border-t border-[#2a2c29] pt-2.5 text-xs text-[#737a72]">
-          <span>{filteredTransactions.length} lançamento(s) encontrado(s)</span>
+          <span>{filteredTransactions.length} lanÃ§amento(s) encontrado(s)</span>
         </div>
       </div>
 
-      {/* Lista de lançamentos */}
+      {/* Lista de lanÃ§amentos */}
       <div className="overflow-hidden rounded-2xl border border-[#2a2c29] bg-[#1a1b19]">
         {filteredTransactions.length === 0 ? (
           <div className="px-6 py-12 text-center">
             <p className="text-sm font-medium text-[#9ca39b]">
-              Nenhum lançamento corresponde aos filtros selecionados.
+              Nenhum lanÃ§amento corresponde aos filtros selecionados.
             </p>
             <button
               type="button"
               onClick={onOpenNewTransaction}
-              className="mt-3 rounded-xl border border-[#38b46e]/70 bg-[#38b46e]/10 px-4 py-2 text-xs font-semibold text-[#4ade80] hover:bg-[#38b46e]/20"
+              className="mt-3 rounded-xl border border-[#2f6bff]/70 bg-[#2f6bff]/10 px-4 py-2 text-xs font-semibold text-[#60a5fa] hover:bg-[#2f6bff]/20"
             >
-              Criar lançamento
+              Criar lanÃ§amento
             </button>
           </div>
         ) : (
@@ -279,7 +279,7 @@ export function TransactionsView({
                 : undefined;
               const isIncome = tx.type === 'income';
               const originLabel = card
-                ? `Cartão ${card.name}`
+                ? `CartÃ£o ${card.name}`
                 : acc
                   ? acc.name
                   : tx.paymentMethod.toUpperCase();
@@ -305,13 +305,13 @@ export function TransactionsView({
                           {tx.description}
                         </p>
                         {tx.totalInstallments && tx.totalInstallments > 1 && (
-                          <span className="rounded-md bg-[#38b46e]/15 px-1.5 py-0.5 text-[11px] font-semibold text-[#4ade80]">
+                          <span className="rounded-md bg-[#2f6bff]/15 px-1.5 py-0.5 text-[11px] font-semibold text-[#60a5fa]">
                             {tx.installmentNumber}/{tx.totalInstallments}
                           </span>
                         )}
                       </div>
                       <p className="text-xs text-[#737a72]">
-                        {originLabel} • {cat?.name ?? 'Outros'} •{' '}
+                        {originLabel} â€¢ {cat?.name ?? 'Outros'} â€¢{' '}
                         {tx.dateISO.split('-').reverse().join('/')}
                       </p>
                     </div>
@@ -321,7 +321,7 @@ export function TransactionsView({
                     <div className="text-right">
                       <span
                         className={`block text-sm font-bold ${
-                          isIncome ? 'text-[#4ade80]' : 'text-[#f06573]'
+                          isIncome ? 'text-[#60a5fa]' : 'text-[#f06573]'
                         }`}
                       >
                         {isIncome ? '+' : '-'} {maskValue(tx.amountCents)}
@@ -334,7 +334,7 @@ export function TransactionsView({
                         onClick={() => onTogglePaid(tx.id)}
                         className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold transition-colors ${
                           tx.paid
-                            ? 'bg-[#38b46e]/15 text-[#4ade80] hover:bg-[#38b46e]/25'
+                            ? 'bg-[#2f6bff]/15 text-[#60a5fa] hover:bg-[#2f6bff]/25'
                             : 'bg-amber-500/15 text-amber-300 hover:bg-amber-500/25'
                         }`}
                       >

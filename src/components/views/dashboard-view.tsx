@@ -85,11 +85,11 @@ export function DashboardView({
   const greeting = useSyncExternalStore(
     emptySubscribe,
     getClientGreeting,
-    () => 'Olá'
+    () => 'OlÃ¡'
   );
 
   const maskValue = (cents: number) =>
-    hideBalances ? 'R$ ••••••' : formatBRL(cents);
+    hideBalances ? 'R$ â€¢â€¢â€¢â€¢â€¢â€¢' : formatBRL(cents);
 
   const monthTransactions = useMemo(
     () =>
@@ -120,7 +120,7 @@ export function DashboardView({
 
   return (
     <div className="space-y-7">
-      {/* Cabeçalho enxuto com saudação e seletor de mês */}
+      {/* CabeÃ§alho enxuto com saudaÃ§Ã£o e seletor de mÃªs */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-xs font-medium text-[#737a72]">{greeting},</p>
@@ -133,7 +133,7 @@ export function DashboardView({
           <button
             type="button"
             onClick={() => onChangeMonth(shiftMonth(selectedMonth, -1))}
-            aria-label="Mês anterior"
+            aria-label="MÃªs anterior"
             className="flex h-8 w-8 items-center justify-center rounded-full text-[#9ca39b] transition-colors hover:bg-[#222421] hover:text-[#f3f4f2]"
           >
             <ChevronLeft className="h-4 w-4" />
@@ -144,7 +144,7 @@ export function DashboardView({
           <button
             type="button"
             onClick={() => onChangeMonth(shiftMonth(selectedMonth, 1))}
-            aria-label="Próximo mês"
+            aria-label="PrÃ³ximo mÃªs"
             className="flex h-8 w-8 items-center justify-center rounded-full text-[#9ca39b] transition-colors hover:bg-[#222421] hover:text-[#f3f4f2]"
           >
             <ChevronRight className="h-4 w-4" />
@@ -157,7 +157,7 @@ export function DashboardView({
         {/* Brilho radial sutil verde-esmeralda no canto superior direito */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-14 -top-14 h-52 w-52 rounded-full bg-[#38b46e]/16 blur-3xl"
+          className="pointer-events-none absolute -right-14 -top-14 h-52 w-52 rounded-full bg-[#2f6bff]/16 blur-3xl"
         />
 
         <div className="relative">
@@ -195,7 +195,7 @@ export function DashboardView({
           <div className="mt-4">
             {hideBalances ? (
               <p className="text-4xl font-bold tracking-tight text-[#f3f4f2] sm:text-5xl">
-                R$ ••••••
+                R$ â€¢â€¢â€¢â€¢â€¢â€¢
               </p>
             ) : (
               <p className="flex items-baseline gap-1 font-bold tracking-tight">
@@ -212,14 +212,14 @@ export function DashboardView({
             )}
           </div>
 
-          {/* Mini resumo do mês (Receitas & Despesas) limpo */}
+          {/* Mini resumo do mÃªs (Receitas & Despesas) limpo */}
           <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-[#262825] pt-4">
             <div className="flex items-center gap-2">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#38b46e]/15 text-[#4ade80]">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#2f6bff]/15 text-[#60a5fa]">
                 <ArrowDownLeft className="h-3.5 w-3.5" />
               </span>
               <span className="text-xs text-[#737a72]">Entradas</span>
-              <span className="text-xs font-semibold text-[#4ade80]">
+              <span className="text-xs font-semibold text-[#60a5fa]">
                 {maskValue(monthSummary.incomeCents)}
               </span>
             </div>
@@ -228,7 +228,7 @@ export function DashboardView({
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#e05260]/15 text-[#f06573]">
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </span>
-              <span className="text-xs text-[#737a72]">Saídas</span>
+              <span className="text-xs text-[#737a72]">SaÃ­das</span>
               <span className="text-xs font-semibold text-[#f06573]">
                 {maskValue(monthSummary.expenseCents)}
               </span>
@@ -237,17 +237,17 @@ export function DashboardView({
         </div>
       </section>
 
-      {/* 4 botões circulares de ação rápida */}
-      <section aria-label="Ações rápidas" className="grid grid-cols-4 gap-3 sm:gap-5">
+      {/* 4 botÃµes circulares de aÃ§Ã£o rÃ¡pida */}
+      <section aria-label="AÃ§Ãµes rÃ¡pidas" className="grid grid-cols-4 gap-3 sm:gap-5">
         <button
           type="button"
           onClick={onOpenNewTransaction}
           className="group flex flex-col items-center gap-2.5"
         >
-          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#38b46e] text-[#111210] shadow-lg shadow-[#38b46e]/20 transition-transform group-hover:scale-105 group-active:scale-95">
+          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#2f6bff] text-[#111210] shadow-lg shadow-[#2f6bff]/20 transition-transform group-hover:scale-105 group-active:scale-95">
             <Plus className="h-6 w-6 stroke-[2.5]" />
           </span>
-          <span className="text-xs font-medium text-[#f3f4f2]">Lançar</span>
+          <span className="text-xs font-medium text-[#f3f4f2]">LanÃ§ar</span>
         </button>
 
         <button
@@ -255,10 +255,10 @@ export function DashboardView({
           onClick={onOpenSplits}
           className="group flex flex-col items-center gap-2.5"
         >
-          <span className="relative flex h-14 w-14 items-center justify-center rounded-full border border-[#2a2c29] bg-[#1a1b19] text-[#f3f4f2] transition-all group-hover:border-[#38b46e]/40 group-hover:bg-[#222421] group-active:scale-95">
+          <span className="relative flex h-14 w-14 items-center justify-center rounded-full border border-[#2a2c29] bg-[#1a1b19] text-[#f3f4f2] transition-all group-hover:border-[#2f6bff]/40 group-hover:bg-[#222421] group-active:scale-95">
             <Users className="h-5 w-5" />
             {pendingSplitsCount > 0 && (
-              <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#38b46e] px-1 text-[10px] font-bold text-[#111210]">
+              <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#2f6bff] px-1 text-[10px] font-bold text-[#111210]">
                 {pendingSplitsCount}
               </span>
             )}
@@ -273,7 +273,7 @@ export function DashboardView({
           onClick={onOpenImport}
           className="group flex flex-col items-center gap-2.5"
         >
-          <span className="flex h-14 w-14 items-center justify-center rounded-full border border-[#2a2c29] bg-[#1a1b19] text-[#f3f4f2] transition-all group-hover:border-[#38b46e]/40 group-hover:bg-[#222421] group-active:scale-95">
+          <span className="flex h-14 w-14 items-center justify-center rounded-full border border-[#2a2c29] bg-[#1a1b19] text-[#f3f4f2] transition-all group-hover:border-[#2f6bff]/40 group-hover:bg-[#222421] group-active:scale-95">
             <Upload className="h-5 w-5" />
           </span>
           <span className="text-xs font-medium text-[#9ca39b] group-hover:text-[#f3f4f2]">
@@ -286,7 +286,7 @@ export function DashboardView({
           onClick={onOpenAiAssistant}
           className="group flex flex-col items-center gap-2.5"
         >
-          <span className="flex h-14 w-14 items-center justify-center rounded-full border border-[#2a2c29] bg-[#1a1b19] text-[#4ade80] transition-all group-hover:border-[#38b46e]/50 group-hover:bg-[#222421] group-active:scale-95">
+          <span className="flex h-14 w-14 items-center justify-center rounded-full border border-[#2a2c29] bg-[#1a1b19] text-[#60a5fa] transition-all group-hover:border-[#2f6bff]/50 group-hover:bg-[#222421] group-active:scale-95">
             <Sparkles className="h-5 w-5" />
           </span>
           <span className="text-xs font-medium text-[#9ca39b] group-hover:text-[#f3f4f2]">
@@ -295,18 +295,18 @@ export function DashboardView({
         </button>
       </section>
 
-      {/* Grid Inferior: Lançamentos recentes + Contas e Cartões */}
+      {/* Grid Inferior: LanÃ§amentos recentes + Contas e CartÃµes */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        {/* Lançamentos recentes */}
+        {/* LanÃ§amentos recentes */}
         <section className="rounded-[24px] border border-[#262825] bg-[#1a1b19] p-5 sm:p-6 lg:col-span-7">
           <div className="flex items-center justify-between pb-4">
             <h2 className="text-base font-bold text-[#f3f4f2]">
-              Lançamentos recentes
+              LanÃ§amentos recentes
             </h2>
             <button
               type="button"
               onClick={() => onNavigate('transactions')}
-              className="text-xs font-semibold text-[#4ade80] transition-colors hover:text-[#38b46e]"
+              className="text-xs font-semibold text-[#60a5fa] transition-colors hover:text-[#2f6bff]"
             >
               Ver todos
             </button>
@@ -315,14 +315,14 @@ export function DashboardView({
           {monthTransactions.length === 0 ? (
             <div className="py-10 text-center">
               <p className="text-sm text-[#737a72]">
-                Nenhum lançamento neste mês.
+                Nenhum lanÃ§amento neste mÃªs.
               </p>
               <button
                 type="button"
                 onClick={onOpenNewTransaction}
-                className="mt-3 rounded-full border border-[#38b46e]/50 bg-[#38b46e]/10 px-4 py-2 text-xs font-semibold text-[#4ade80] transition-colors hover:bg-[#38b46e]/20"
+                className="mt-3 rounded-full border border-[#2f6bff]/50 bg-[#2f6bff]/10 px-4 py-2 text-xs font-semibold text-[#60a5fa] transition-colors hover:bg-[#2f6bff]/20"
               >
-                Adicionar lançamento
+                Adicionar lanÃ§amento
               </button>
             </div>
           ) : (
@@ -355,7 +355,7 @@ export function DashboardView({
                           )}
                         </p>
                         <p className="text-xs text-[#737a72]">
-                          {cat?.name ?? 'Outros'} •{' '}
+                          {cat?.name ?? 'Outros'} â€¢{' '}
                           {tx.dateISO.slice(8, 10)}/{tx.dateISO.slice(5, 7)}
                         </p>
                       </div>
@@ -364,7 +364,7 @@ export function DashboardView({
                     <div className="flex shrink-0 items-center gap-2">
                       <span
                         className={`text-sm font-bold ${
-                          isIncome ? 'text-[#4ade80]' : 'text-[#f3f4f2]'
+                          isIncome ? 'text-[#60a5fa]' : 'text-[#f3f4f2]'
                         }`}
                       >
                         {isIncome ? '+' : '-'} {maskValue(tx.amountCents)}
@@ -375,7 +375,7 @@ export function DashboardView({
                         title={tx.paid ? 'Pago/Recebido' : 'Pendente'}
                         className={`rounded-full p-1 transition-colors ${
                           tx.paid
-                            ? 'text-[#4ade80]/80 hover:bg-[#38b46e]/15'
+                            ? 'text-[#60a5fa]/80 hover:bg-[#2f6bff]/15'
                             : 'text-amber-400 hover:bg-amber-400/15'
                         }`}
                       >
@@ -393,16 +393,16 @@ export function DashboardView({
           )}
         </section>
 
-        {/* Resumo enxuto de Contas e Cartões */}
+        {/* Resumo enxuto de Contas e CartÃµes */}
         <section className="rounded-[24px] border border-[#262825] bg-[#1a1b19] p-5 sm:p-6 lg:col-span-5">
           <div className="flex items-center justify-between pb-4">
             <h2 className="text-base font-bold text-[#f3f4f2]">
-              Contas e cartões
+              Contas e cartÃµes
             </h2>
             <button
               type="button"
               onClick={() => onNavigate('accounts')}
-              className="text-xs font-semibold text-[#4ade80] transition-colors hover:text-[#38b46e]"
+              className="text-xs font-semibold text-[#60a5fa] transition-colors hover:text-[#2f6bff]"
             >
               Gerenciar
             </button>
@@ -444,7 +444,7 @@ export function DashboardView({
                         className={`shrink-0 text-sm font-semibold ${
                           acc.balanceCents < 0
                             ? 'text-[#f06573]'
-                            : 'text-[#4ade80]'
+                            : 'text-[#60a5fa]'
                         }`}
                       >
                         {maskValue(acc.balanceCents)}
@@ -455,14 +455,14 @@ export function DashboardView({
               )}
             </div>
 
-            {/* Cartões */}
+            {/* CartÃµes */}
             <div className="border-t border-[#242623] pt-4">
               <p className="mb-2.5 text-[11px] font-semibold uppercase tracking-wider text-[#737a72]">
-                Faturas do mês
+                Faturas do mÃªs
               </p>
               {monthSummary.cardInvoices.length === 0 ? (
                 <p className="text-xs text-[#737a72]">
-                  Nenhum cartão cadastrado.
+                  Nenhum cartÃ£o cadastrado.
                 </p>
               ) : (
                 <ul className="space-y-3">

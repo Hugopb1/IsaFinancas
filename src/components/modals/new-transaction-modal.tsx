@@ -150,7 +150,7 @@ export function NewTransactionModal({
   const handleParseWithAI = async (overrideText?: string) => {
     const text = (overrideText ?? aiPrompt).trim();
     if (text.length < 2) {
-      setAiError('Digite ou fale uma frase como: "Gastei 120 no mercado em 2x no cartão".');
+      setAiError('Digite ou fale uma frase como: "Gastei 120 no mercado em 2x no cartÃ£o".');
       return;
     }
 
@@ -171,7 +171,7 @@ export function NewTransactionModal({
         const errData = (await response.json().catch(() => ({}))) as {
           error?: string;
         };
-        throw new Error(errData.error ?? 'Não foi possível interpretar o texto.');
+        throw new Error(errData.error ?? 'NÃ£o foi possÃ­vel interpretar o texto.');
       }
 
       const result =
@@ -194,7 +194,7 @@ export function NewTransactionModal({
         setCategoryId(matchedCat.id);
       }
 
-      // Tenta selecionar cartão mencionado no prompt
+      // Tenta selecionar cartÃ£o mencionado no prompt
       if (parsed.paymentMethod === 'credit' && state.creditCards.length > 0) {
         const lower = text.toLowerCase();
         const matchedCard = state.creditCards.find((card) =>
@@ -230,7 +230,7 @@ export function NewTransactionModal({
 
     if (!SpeechRecognitionCtor) {
       setAiError(
-        'Seu navegador não suporta comando de voz direto. Use o Chrome/Edge ou o microfone do teclado do celular.'
+        'Seu navegador nÃ£o suporta comando de voz direto. Use o Chrome/Edge ou o microfone do teclado do celular.'
       );
       return;
     }
@@ -254,9 +254,9 @@ export function NewTransactionModal({
     recognition.onerror = (event) => {
       setIsListening(false);
       if (event.error === 'not-allowed') {
-        setAiError('Permissão do microfone negada. Libere o microfone no navegador e tente novamente.');
+        setAiError('PermissÃ£o do microfone negada. Libere o microfone no navegador e tente novamente.');
       } else if (event.error !== 'aborted' && event.error !== 'no-speech') {
-        setAiError('Não consegui ouvir o áudio. Tente novamente.');
+        setAiError('NÃ£o consegui ouvir o Ã¡udio. Tente novamente.');
       }
     };
 
@@ -274,7 +274,7 @@ export function NewTransactionModal({
       recognition.start();
     } catch {
       setIsListening(false);
-      setAiError('Não foi possível iniciar o microfone.');
+      setAiError('NÃ£o foi possÃ­vel iniciar o microfone.');
     }
   };
 
@@ -375,7 +375,7 @@ export function NewTransactionModal({
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 p-0 backdrop-blur-xs sm:items-center sm:p-4">
       <div className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-t-3xl border border-[#2a2c29] bg-[#1a1b19] p-5 text-[#f3f4f2] shadow-2xl sm:rounded-2xl sm:p-6">
         <div className="flex items-center justify-between border-b border-[#2a2c29] pb-3.5">
-          <h2 className="text-lg font-bold text-[#f3f4f2]">Novo lançamento</h2>
+          <h2 className="text-lg font-bold text-[#f3f4f2]">Novo lanÃ§amento</h2>
           <button
             type="button"
             onClick={onClose}
@@ -387,17 +387,17 @@ export function NewTransactionModal({
         </div>
 
         {/* Caixa Agente IA */}
-        <div className="mt-4 rounded-2xl border border-[#2e7d52]/60 bg-[#38b46e]/10 p-4">
+        <div className="mt-4 rounded-2xl border border-[#2653c4]/60 bg-[#2f6bff]/10 p-4">
           <div className="flex items-center justify-between gap-2">
             <label
               htmlFor="ai-tx-input"
-              className="flex items-center gap-1.5 text-xs font-bold text-[#4ade80]"
+              className="flex items-center gap-1.5 text-xs font-bold text-[#60a5fa]"
             >
               <Sparkles className="h-3.5 w-3.5" />
               <span>Preencher com Agente IA</span>
             </label>
             {providerUsed && (
-              <span className="rounded-full bg-[#38b46e] px-2.5 py-0.5 text-[10px] font-bold text-[#111210]">
+              <span className="rounded-full bg-[#2f6bff] px-2.5 py-0.5 text-[10px] font-bold text-[#111210]">
                 {PROVIDER_LABELS[providerUsed]}
               </span>
             )}
@@ -417,20 +417,20 @@ export function NewTransactionModal({
               placeholder={
                 isListening
                   ? 'Ouvindo... fale seu gasto agora'
-                  : 'Ex: "Gastei 120 no mercado em 2x no cartão"'
+                  : 'Ex: "Gastei 120 no mercado em 2x no cartÃ£o"'
               }
-              className="flex-1 rounded-xl border border-[#2a2c29] bg-[#222421] px-3 py-2 text-sm text-[#f3f4f2] placeholder:text-[#737a72] focus:border-[#38b46e] focus:outline-none"
+              className="flex-1 rounded-xl border border-[#2a2c29] bg-[#222421] px-3 py-2 text-sm text-[#f3f4f2] placeholder:text-[#737a72] focus:border-[#2f6bff] focus:outline-none"
             />
             <div className="flex gap-2">
               <button
                 type="button"
                 onClick={toggleVoiceInput}
                 disabled={aiLoading}
-                aria-label={isListening ? 'Parar gravação de voz' : 'Lançar por comando de voz'}
+                aria-label={isListening ? 'Parar gravaÃ§Ã£o de voz' : 'LanÃ§ar por comando de voz'}
                 className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors sm:flex-none ${
                   isListening
                     ? 'animate-pulse bg-[#e05260] text-white hover:bg-[#c9414f]'
-                    : 'border border-[#38b46e]/50 bg-[#1a1b19] text-[#4ade80] hover:bg-[#38b46e]/15'
+                    : 'border border-[#2f6bff]/50 bg-[#1a1b19] text-[#60a5fa] hover:bg-[#2f6bff]/15'
                 }`}
               >
                 {isListening ? (
@@ -449,7 +449,7 @@ export function NewTransactionModal({
                 type="button"
                 onClick={() => void handleParseWithAI()}
                 disabled={aiLoading}
-                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#38b46e] px-4 py-2 text-xs font-bold text-[#111210] transition-colors hover:bg-[#2fa05f] disabled:opacity-60 sm:flex-none"
+                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#2f6bff] px-4 py-2 text-xs font-bold text-[#111210] transition-colors hover:bg-[#2457d6] disabled:opacity-60 sm:flex-none"
               >
                 {aiLoading ? (
                   <>
@@ -470,7 +470,7 @@ export function NewTransactionModal({
           )}
         </div>
 
-        {/* Formulário manual */}
+        {/* FormulÃ¡rio manual */}
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
           {/* Tipo */}
           <div className="grid grid-cols-2 gap-2 rounded-xl border border-[#2a2c29] bg-[#222421] p-1">
@@ -493,7 +493,7 @@ export function NewTransactionModal({
               }}
               className={`rounded-lg py-2 text-xs font-bold transition-colors ${
                 type === 'income'
-                  ? 'bg-[#38b46e] text-[#111210] shadow-xs'
+                  ? 'bg-[#2f6bff] text-[#111210] shadow-xs'
                   : 'text-[#9ca39b] hover:text-[#f3f4f2]'
               }`}
             >
@@ -512,7 +512,7 @@ export function NewTransactionModal({
                 value={amountStr}
                 onChange={(e) => setAmountStr(e.target.value)}
                 placeholder="0,00"
-                className="w-full rounded-xl border border-[#2a2c29] bg-[#222421] px-3 py-2 text-sm font-semibold text-[#f3f4f2] placeholder:text-[#737a72] focus:border-[#38b46e] focus:outline-none"
+                className="w-full rounded-xl border border-[#2a2c29] bg-[#222421] px-3 py-2 text-sm font-semibold text-[#f3f4f2] placeholder:text-[#737a72] focus:border-[#2f6bff] focus:outline-none"
               />
             </div>
 
@@ -525,14 +525,14 @@ export function NewTransactionModal({
                 required
                 value={dateISO}
                 onChange={(e) => setDateISO(e.target.value)}
-                className="w-full rounded-xl border border-[#2a2c29] bg-[#222421] px-3 py-2 text-sm text-[#f3f4f2] focus:border-[#38b46e] focus:outline-none"
+                className="w-full rounded-xl border border-[#2a2c29] bg-[#222421] px-3 py-2 text-sm text-[#f3f4f2] focus:border-[#2f6bff] focus:outline-none"
               />
             </div>
           </div>
 
           <div>
             <label className="mb-1 block text-xs font-semibold text-[#9ca39b]">
-              Descrição
+              DescriÃ§Ã£o
             </label>
             <input
               type="text"
@@ -540,7 +540,7 @@ export function NewTransactionModal({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Ex: Supermercado Extra"
-              className="w-full rounded-xl border border-[#2a2c29] bg-[#222421] px-3 py-2 text-sm text-[#f3f4f2] placeholder:text-[#737a72] focus:border-[#38b46e] focus:outline-none"
+              className="w-full rounded-xl border border-[#2a2c29] bg-[#222421] px-3 py-2 text-sm text-[#f3f4f2] placeholder:text-[#737a72] focus:border-[#2f6bff] focus:outline-none"
             />
           </div>
 
@@ -552,7 +552,7 @@ export function NewTransactionModal({
               <select
                 value={effectiveCategoryId}
                 onChange={(e) => setCategoryId(e.target.value)}
-                className="w-full rounded-xl border border-[#2a2c29] bg-[#222421] px-3 py-2 text-sm text-[#f3f4f2] focus:border-[#38b46e] focus:outline-none"
+                className="w-full rounded-xl border border-[#2a2c29] bg-[#222421] px-3 py-2 text-sm text-[#f3f4f2] focus:border-[#2f6bff] focus:outline-none"
               >
                 {availableCategories.map((cat) => (
                   <option key={cat.id} value={cat.id}>
@@ -571,15 +571,15 @@ export function NewTransactionModal({
                 onChange={(e) =>
                   setPaymentMethod(e.target.value as PaymentMethod)
                 }
-                className="w-full rounded-xl border border-[#2a2c29] bg-[#222421] px-3 py-2 text-sm text-[#f3f4f2] focus:border-[#38b46e] focus:outline-none"
+                className="w-full rounded-xl border border-[#2a2c29] bg-[#222421] px-3 py-2 text-sm text-[#f3f4f2] focus:border-[#2f6bff] focus:outline-none"
               >
                 <option value="pix">Pix</option>
-                <option value="debit">Débito</option>
+                <option value="debit">DÃ©bito</option>
                 {type === 'expense' && (
-                  <option value="credit">Cartão de crédito</option>
+                  <option value="credit">CartÃ£o de crÃ©dito</option>
                 )}
                 <option value="cash">Dinheiro</option>
-                <option value="transfer">Transferência</option>
+                <option value="transfer">TransferÃªncia</option>
               </select>
             </div>
           </div>
@@ -588,12 +588,12 @@ export function NewTransactionModal({
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
                 <label className="mb-1 block text-xs font-semibold text-[#9ca39b]">
-                  Cartão de crédito
+                  CartÃ£o de crÃ©dito
                 </label>
                 <select
                   value={creditCardId}
                   onChange={(e) => setCreditCardId(e.target.value)}
-                  className="w-full rounded-xl border border-[#2a2c29] bg-[#222421] px-3 py-2 text-sm text-[#f3f4f2] focus:border-[#38b46e] focus:outline-none"
+                  className="w-full rounded-xl border border-[#2a2c29] bg-[#222421] px-3 py-2 text-sm text-[#f3f4f2] focus:border-[#2f6bff] focus:outline-none"
                 >
                   {state.creditCards.map((card) => (
                     <option key={card.id} value={card.id}>
@@ -616,7 +616,7 @@ export function NewTransactionModal({
                       Math.max(1, Number.parseInt(e.target.value, 10) || 1)
                     )
                   }
-                  className="w-full rounded-xl border border-[#2a2c29] bg-[#222421] px-3 py-2 text-sm text-[#f3f4f2] focus:border-[#38b46e] focus:outline-none"
+                  className="w-full rounded-xl border border-[#2a2c29] bg-[#222421] px-3 py-2 text-sm text-[#f3f4f2] focus:border-[#2f6bff] focus:outline-none"
                 />
               </div>
             </div>
@@ -629,7 +629,7 @@ export function NewTransactionModal({
                 <select
                   value={accountId}
                   onChange={(e) => setAccountId(e.target.value)}
-                  className="w-full rounded-xl border border-[#2a2c29] bg-[#222421] px-3 py-2 text-sm text-[#f3f4f2] focus:border-[#38b46e] focus:outline-none"
+                  className="w-full rounded-xl border border-[#2a2c29] bg-[#222421] px-3 py-2 text-sm text-[#f3f4f2] focus:border-[#2f6bff] focus:outline-none"
                 >
                   {state.accounts.map((acc) => (
                     <option key={acc.id} value={acc.id}>
@@ -644,14 +644,14 @@ export function NewTransactionModal({
                   type="checkbox"
                   checked={paid}
                   onChange={(e) => setPaid(e.target.checked)}
-                  className="h-4 w-4 accent-[#38b46e]"
+                  className="h-4 w-4 accent-[#2f6bff]"
                 />
-                <span>{type === 'income' ? 'Já recebido' : 'Já pago'}</span>
+                <span>{type === 'income' ? 'JÃ¡ recebido' : 'JÃ¡ pago'}</span>
               </label>
             </div>
           )}
 
-          {/* Seção recolhível: Dividir gasto com outras pessoas */}
+          {/* SeÃ§Ã£o recolhÃ­vel: Dividir gasto com outras pessoas */}
           {type === 'expense' && (
             <div className="rounded-2xl border border-[#2a2c29] bg-[#161715] p-3.5">
               <div className="flex items-center justify-between gap-3">
@@ -660,9 +660,9 @@ export function NewTransactionModal({
                     type="checkbox"
                     checked={enableSplits}
                     onChange={(e) => handleToggleSplits(e.target.checked)}
-                    className="h-4 w-4 accent-[#38b46e]"
+                    className="h-4 w-4 accent-[#2f6bff]"
                   />
-                  <Users className="h-4 w-4 text-[#4ade80]" />
+                  <Users className="h-4 w-4 text-[#60a5fa]" />
                   <span>Dividir este gasto com outras pessoas</span>
                 </label>
               </div>
@@ -677,7 +677,7 @@ export function NewTransactionModal({
                       type="button"
                       onClick={handleDivideEqually}
                       disabled={totalAmountCents <= 0}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#38b46e]/50 bg-[#38b46e]/10 px-2.5 py-1.5 text-[11px] font-semibold text-[#4ade80] transition-colors hover:bg-[#38b46e]/20 disabled:cursor-not-allowed disabled:opacity-45"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#2f6bff]/50 bg-[#2f6bff]/10 px-2.5 py-1.5 text-[11px] font-semibold text-[#60a5fa] transition-colors hover:bg-[#2f6bff]/20 disabled:cursor-not-allowed disabled:opacity-45"
                     >
                       <Divide className="h-3.5 w-3.5" />
                       <span>Dividir igualmente (incluindo eu)</span>
@@ -697,8 +697,8 @@ export function NewTransactionModal({
                           onChange={(e) =>
                             handleUpdateSplitRow(row.id, 'personName', e.target.value)
                           }
-                          placeholder={`Pessoa ${index + 1} (ex: Tia, Mãe)`}
-                          className="min-w-0 flex-1 rounded-xl border border-[#2a2c29] bg-[#222421] px-3 py-2 text-xs text-[#f3f4f2] placeholder:text-[#737a72] focus:border-[#38b46e] focus:outline-none"
+                          placeholder={`Pessoa ${index + 1} (ex: Tia, MÃ£e)`}
+                          className="min-w-0 flex-1 rounded-xl border border-[#2a2c29] bg-[#222421] px-3 py-2 text-xs text-[#f3f4f2] placeholder:text-[#737a72] focus:border-[#2f6bff] focus:outline-none"
                         />
                         <input
                           type="text"
@@ -707,7 +707,7 @@ export function NewTransactionModal({
                             handleUpdateSplitRow(row.id, 'amountStr', e.target.value)
                           }
                           placeholder="0,00"
-                          className="w-28 shrink-0 rounded-xl border border-[#2a2c29] bg-[#222421] px-3 py-2 text-right text-xs font-semibold text-[#f3f4f2] placeholder:text-[#737a72] focus:border-[#38b46e] focus:outline-none"
+                          className="w-28 shrink-0 rounded-xl border border-[#2a2c29] bg-[#222421] px-3 py-2 text-right text-xs font-semibold text-[#f3f4f2] placeholder:text-[#737a72] focus:border-[#2f6bff] focus:outline-none"
                         />
                         <button
                           type="button"
@@ -733,7 +733,7 @@ export function NewTransactionModal({
                     <button
                       type="button"
                       onClick={handleAddSplitRow}
-                      className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-[#4ade80] transition-colors hover:bg-[#38b46e]/10"
+                      className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-[#60a5fa] transition-colors hover:bg-[#2f6bff]/10"
                     >
                       <Plus className="h-3.5 w-3.5" />
                       <span>Adicionar pessoa</span>
@@ -742,10 +742,10 @@ export function NewTransactionModal({
                     {totalAmountCents > 0 && (
                       <p className="text-[11px] text-[#9ca39b]">
                         A cobrar:{' '}
-                        <strong className="text-[#4ade80]">
+                        <strong className="text-[#60a5fa]">
                           {formatBRL(totalSplitsCents)}
                         </strong>{' '}
-                        • Sua parte:{' '}
+                        â€¢ Sua parte:{' '}
                         <strong className="text-[#f3f4f2]">
                           {formatBRL(myShareCents)}
                         </strong>
@@ -770,10 +770,10 @@ export function NewTransactionModal({
               className={`rounded-xl px-5 py-2.5 text-xs font-bold transition-colors ${
                 type === 'expense'
                   ? 'bg-[#e05260] text-white hover:bg-[#c9414f]'
-                  : 'bg-[#38b46e] text-[#111210] hover:bg-[#2fa05f]'
+                  : 'bg-[#2f6bff] text-[#111210] hover:bg-[#2457d6]'
               }`}
             >
-              Salvar lançamento
+              Salvar lanÃ§amento
             </button>
           </div>
         </form>
